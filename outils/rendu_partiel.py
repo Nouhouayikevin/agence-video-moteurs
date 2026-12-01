@@ -51,7 +51,7 @@ try:
         if a > prev: parts.append(('old', prev, a))
         d = f'{W}/r{i}'; T = [f'{f / FPS:.6f}' for f in range(a, b)]
         for j in range(0, len(T), 400):   # still.mjs by chunks: a command line stays short
-            run('node', 'core/render/still.mjs', film, *T[j:j + 400], '--size', '1920x1080', '--out', d, cwd=LIB, env={**os.environ, 'LEMO_ANGLE': 'vulkan'}, stdout=subprocess.DEVNULL)
+            run('node', 'core/render/still.mjs', film, *T[j:j + 400], '--size', '1920x1080', '--out', d, cwd=LIB, env={'LEMO_ANGLE': 'vulkan', **os.environ}, stdout=subprocess.DEVNULL)
         for k, t in enumerate(T): os.symlink(f'{d}/t_{t}.jpg', f'{d}/f_{k:05d}.jpg')
         run('ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{d}/f_%05d.jpg', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14',
             '-pix_fmt', 'yuv420p', f'{W}/new{i}.mp4')   # same encoder settings as video.mjs, so the pieces join without re-encoding
