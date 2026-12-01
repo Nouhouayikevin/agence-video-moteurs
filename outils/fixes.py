@@ -5,6 +5,7 @@ Les extraits ont besoin de 05-rendu/film/ext.json à jour (09-export/extraits.py
 """
 if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import machine; machine.charge()   # LEMO_ANGLE of this machine
 from PIL import Image, ImageDraw
 E = os.getcwd(); LIB = os.path.expanduser('~/lemo-opuscar'); OUT = f'{E}/07-revue-technique/fixes'; SHEETS = f'{E}/07-revue-technique/planches-fixes'
 os.makedirs(OUT, exist_ok=True); os.makedirs(SHEETS, exist_ok=True)
@@ -12,7 +13,7 @@ os.makedirs(OUT, exist_ok=True); os.makedirs(SHEETS, exist_ok=True)
 def stills(film, pts, size, q, tag):   # pts = [(time, label)]
     d = f'{OUT}/raw-{tag}'; os.makedirs(d, exist_ok=True)
     ts = [f'{t:.2f}' for t, _ in pts]
-    env = dict(os.environ, LEMO_ANGLE=os.environ.get('LEMO_ANGLE', 'vulkan'))
+    env = dict(os.environ)
     subprocess.run(['node', 'core/render/still.mjs', film, *ts, '--size', size, '--out', d] + (['--q', q] if q else []), cwd=LIB, env=env, check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
     files = [(f'{d}/t_{t}.jpg', lab) for t, (_, lab) in zip(ts, pts)]
     vert = size.startswith('1080')
