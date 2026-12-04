@@ -17,7 +17,9 @@ mkdir -p ~/.cache/rendu-temp; L=${LOG:-~/.cache/rendu-temp/$(date +%Y%m%d-%H%M).
     echo >> "$L"; sync "$L"; sleep 60
   done ) & TL=$!
 echo "journal : $L"
-setsid systemd-inhibit --what=idle:sleep --who=agence-video --why="rendu" --mode=block "$@" & P=$!   # own process group: one signal freezes every render worker
+INH="systemd-inhibit --what=idle:sleep --who=agence-video --why=rendu --mode=block"
+$INH true 2>/dev/null || { INH=; echo "veille : pas bloquée (systemd-inhibit refusé, ex. WSL : Windows gère la veille)" | tee -a "$L"; }
+setsid $INH "$@" & P=$!   # own process group: one signal freezes every render worker
 trap 'kill $TL 2>/dev/null; /bin/kill -CONT -- -$P 2>/dev/null' EXIT INT TERM
 gele=0
 [ "$GARDE_BATTERIE" = 1 ] && [ -r "$BAT/capacity" ] || { echo "garde batterie : non (GARDE_BATTERIE=$GARDE_BATTERIE)" | tee -a "$L"; wait $P; exit $?; }
