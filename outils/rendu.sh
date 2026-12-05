@@ -4,8 +4,8 @@
 # PAUSES the render when the battery runs low.
 # Usage: sh outils/rendu.sh <command…>   e.g.  sh outils/rendu.sh sh 05-rendu/build.sh
 # Log: ~/.cache/rendu-temp/<date-time>.log  — after a cut, read it before relaunching (INSTALLATION.md §7, « Long rendu »).
-# Battery guard (2026-11-10, old Zorin PC only, see ENVIRONNEMENTS.md §1): its 45 W charger cannot feed the PC while the graphics card renders, so the battery drains even
-# when plugged in (PC cut 5 times). Under BAS % and discharging, the whole render is frozen (SIGSTOP); at HAUT % (or when
+# Battery guard (only where the machine file says GARDE_BATTERIE=1): for a PC whose charger cannot feed it while the graphics card renders (the battery drains even
+# when plugged in). Under BAS % and discharging, the whole render is frozen (SIGSTOP); at HAUT % (or when
 # the battery charges again) it resumes (SIGCONT). Frozen, the PC draws little and the charger refills the battery.
 case "$1" in -h|--help) sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "$0"; exit 0;; esac   # quick help: the header above, nothing run
 [ $# -gt 0 ] || { echo "usage: sh outils/rendu.sh <command…>"; exit 2; }
