@@ -1,0 +1,60 @@
+--- a/hd/post_ts.js	2026-11-30 15:49:53.909045201 +0100
++++ b/hd/post_ts.js	2026-12-05 13:37:08.181803841 +0100
+@@ -96,6 +96,32 @@
+       gl_FragColor = c; }`
+ };
+ 
++// « 3D pixel » (essai du 2026-12-05, modèle : le reel @engineeredwithin1) : the 3D seen as pixel art. Blocks of P screen pixels, an ink outline of one
++// block where the depth jumps (on the nearer side), an ordered 4×4 dither, every colour snapped to OUR pixel palette (px.js, 45 colours). No blur.
++const pixShader = (n) => ({
++  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, res: { value: new THREE.Vector2(1920, 1080) }, P: { value: 3 }, near: { value: .1 }, far: { value: 2000 },
++              edge: { value: .03 }, dith: { value: .05 }, lev: { value: 6 }, sat: { value: 1.2 }, ink: { value: new THREE.Color(0x14101c) }, pal: { value: [] } },
++  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
++  fragmentShader: `
++    #include <packing>
++    varying vec2 vUv; uniform sampler2D tDiffuse, tDepth; uniform vec2 res; uniform float P, near, far, edge, dith, lev, sat; uniform vec3 ink; uniform vec3 pal[${n}];
++    float vz(vec2 uv){ return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, near, far); }
++    float bayer(vec2 p){ int x = int(mod(p.x, 4.)), y = int(mod(p.y, 4.)); int i = x + y * 4;
++      int m[16]; m[0]=0; m[1]=8; m[2]=2; m[3]=10; m[4]=12; m[5]=4; m[6]=14; m[7]=6; m[8]=3; m[9]=11; m[10]=1; m[11]=9; m[12]=15; m[13]=7; m[14]=13; m[15]=5;
++      for (int k = 0; k < 16; k++) if (k == i) return float(m[k]) / 16. - .47; return 0.; }
++    void main(){
++      vec2 b = floor(vUv * res / P), c = (b + .5) * P / res, s = vec2(P) / res;
++      vec3 col = texture2D(tDiffuse, c).rgb; float l = dot(col, vec3(.2126, .7152, .0722)); col = clamp(mix(vec3(l), col, sat), 0., 1.);
++      vec3 q = col;
++      if (lev > 0.) { float l2 = dot(col, vec3(.2126, .7152, .0722)), lq = floor(pow(l2, .6) * lev + .5 + bayer(b) * dith * lev) / lev; q = clamp(col * pow(max(lq, .02), 1. / .6) / max(l2, .002), 0., 1.); }   // the LIGHT in a few dithered steps, the hue kept : shading becomes flat bands, no colour fringes
++      else { float best = 1e9; col += bayer(b) * dith;
++        for (int k = 0; k < ${n}; k++) { vec3 d = (pal[k] - col) * vec3(.30, .59, .11); float e = dot(d, d) + .25 * dot(pal[k] - col, pal[k] - col); if (e < best) { best = e; q = pal[k]; } } }
++      float z = vz(c), far1 = max(max(vz(c + vec2(s.x, 0.)), vz(c - vec2(s.x, 0.))), max(vz(c + vec2(0., s.y)), vz(c - vec2(0., s.y))));
++      if ((far1 - z) / z > edge && z < far * .5) q = ink;   // this block is in front of a neighbour that is clearly farther : its outline
++      gl_FragColor = vec4(q, 1.);
++    }`
++});
++
+ export function makePost(renderer, scene, camera, w, h, o = {}) {
+   const s = o.ssaa || 1, W = w * s, H = h * s;
+   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType }));
+@@ -104,5 +130,11 @@
+   const vig = new ShaderPass(vignetteShader);
+   const out = new OutputPass();
+   composer.addPass(dof); composer.addPass(bloom); composer.addPass(vig); composer.addPass(out);
+-  return { composer, dof, bloom, vig };
++  let pix = null;
++  if (o.pal) {   // « 3D pixel » : after the output pass (sRGB colours, like the palette)
++    pix = new ShaderPass(pixShader(o.pal.length)); const u = pix.uniforms;
++    u.pal.value = o.pal.map(([r, g, b]) => new THREE.Vector3(r / 255, g / 255, b / 255)); u.tDepth.value = dof.rt.depthTexture; u.res.value.set(W, H);
++    u.near.value = camera.near; u.far.value = camera.far; u.P.value = o.P || 3; composer.addPass(pix);
++  }
++  return { composer, dof, bloom, vig, pix };
+ }
+--- a/hd2d.js	2026-11-30 15:49:53.909045201 +0100
++++ b/hd2d.js	2026-12-05 13:35:18.671346554 +0100
+@@ -105,7 +105,8 @@
+ 
+ 
+ 
+-  const post = makePost(renderer, new THREE.Scene(), camera, W, H, { ssaa: 1 });
++  const PX3D = new URLSearchParams(location.search).has('px3d');   // essai « 3D pixel » (post_ts.js pixShader)
++  const post = makePost(renderer, new THREE.Scene(), camera, W, H, { ssaa: 1, ...(PX3D ? { pal: RGB, P: 3 } : {}) });
+   post.bloom.strength = .5; post.bloom.radius = .7; post.bloom.threshold = .85; post.dof.sansFlou = true;   // no blur at all (RENDU.md §3 ter, Kev's rule)
+   const VG = post.vig.uniforms; VG.amt.value = .45; VG.warm.value = .08; VG.contrast.value = .2; VG.sat.value = 1.12;
+   const hide = list => list.forEach(b => b.visible = false);
