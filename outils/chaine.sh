@@ -13,7 +13,8 @@ E=$(realpath "$1"); temps=$2; shift 2 || { echo "usage : bash outils/chaine.sh <
 [ -f "$E/04-decoupage/decoupage.json" ] || { echo "ERREUR : $E n'est pas un épisode découpé (04-decoupage/decoupage.json manque)"; exit 2; }
 G=$HOME/agence-video; O=$G/outils; export COLAB_SESSION=${COLAB_SESSION:-atelier}; A="bash $O/atelier_colab.sh"
 N=$(basename "$E"); C=${N%%-*}
-LSOS=$(cd "$E" && for l in LSO[0-9]; do [ -f "$l/05-rendu/build.sh" ] && printf "%s " "$l"; done 2>/dev/null; true)   # only the LSO whose film exists (2026-11-20: a script-only LSO broke « fixes »); EXTS=$(cd "$E" && python3 -c "import json;print(' '.join(json.load(open('05-rendu/film/ext.json'))))" 2>/dev/null || true)
+LSOS=$(cd "$E" && for l in LSO[0-9]; do [ -f "$l/05-rendu/build.sh" ] && printf "%s " "$l"; done 2>/dev/null; true)   # only the LSO whose film exists (2026-11-20: a script-only LSO broke « fixes »)
+EXTS=$(cd "$E" && python3 -c "import json;print(' '.join(json.load(open('05-rendu/film/ext.json'))))" 2>/dev/null || true)   # (2026-12-05) was swallowed by the comment above : no extract was ever seen
 V=${*:-long $EXTS $LSOS}
 log() { echo "$(date +%H:%M) $*"; }
 
@@ -55,7 +56,8 @@ finition)
     E*|LSO*) log "finition $x"; bash "$O/finir_atelier.sh" "$E" $x 2>&1 | grep -E "rangé|ERREUR|MANQUE" | tail -3 ;;
     long) log "finition longue"; out=$($A lance "$E" "set -o pipefail; { [ ! -f 04-decoupage/voix_montage.py ] || ~/lemo-opuscar/.venv/bin/python 04-decoupage/voix_montage.py | tail -1; } && python3 06-son/bruitages.py 2>&1 | tail -1 && ~/lemo-opuscar/.venv/bin/python 06-son/son.py 2>&1 | tail -1 && sh 06-son/mux.sh 2>&1 | tail -3 && sh 09-export/export.sh 2>&1 | tail -3 && mkdir -p $C && cp $N.mp4 $N.srt $C-miniature.jpg 09-export/$C-textes.md $C/ && t=06-son/$C-v1-telephone.mp4 && { [ \$(stat -c %s \$t) -lt 30000000 ] || ffmpeg -nostdin -v error -y -i \$t -c:v libx264 -preset veryfast -b:v 250k -maxrate 330k -bufsize 660k -c:a aac -b:a 80k 06-son/$C-telephone-leger.mp4; } && echo LONGUE-OK") || true   # set -e would exit here silently (2026-11-21: EN finition stopped without a word)
       echo "$out" | tail -6; echo "$out" | grep -q LONGUE-OK || { echo "ERREUR : longue pas finie là-bas"; continue; }
-      mkdir -p "$E/$C"; $A rapatrie "$E/$C" | tail -1;   # the folder must exist here (2026-11-21: the final film was lost when the machine was stopped) $A rapatrie "$E/06-son/$C-v1-telephone.mp4" | tail -1; $A rapatrie "$E/06-son/$C-telephone-leger.mp4" 2>/dev/null | tail -1 || true ;;
+      mkdir -p "$E/$C"; $A rapatrie "$E/$C" | tail -1   # the folder must exist here (2026-11-21: the final film was lost when the machine was stopped)
+      $A rapatrie "$E/06-son/$C-v1-telephone.mp4" | tail -1; $A rapatrie "$E/06-son/$C-telephone-leger.mp4" 2>/dev/null | tail -1 || true ;;   # (2026-12-05) these were swallowed by the comment : the phone copies never came back
   esac; done
   python3 "$O/livrer.py" "$E" | tail -3 ;;
 controles)
