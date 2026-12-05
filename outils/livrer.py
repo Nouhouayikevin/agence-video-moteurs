@@ -17,7 +17,7 @@ if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise Sy
 import os, re, shutil, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machine.charge()   # LIVRABLES (machines/<hostname>.env)
-import duree   # the lengths of each format (~/agence-video/durees.toml)
+import duree   # the lengths of each format, per channel (~/agence-video/<channel>/formats.toml)
 
 PLATFORMS = ('tiktok', 'instagram', 'youtube')
 
@@ -112,11 +112,11 @@ def check(ep, code):
         mp4 = [p for p in d.glob('*.mp4')] if d.exists() else []; real = mp4
         if not mp4 and away(ep):   # moved to the machine's deliverables folder (LIVRABLES)
             w = away(ep) / d.relative_to(ep); real = sorted(w.glob('*.mp4')) if w.exists() else []; mp4 = [d / p.name for p in real]
-        if real:   # its length inside its interval (durees.toml, Kev 2026-12-05 : strict, 7:59 for a long one is refused)
+        if real:   # its length inside its channel's interval (<channel>/formats.toml, Kev 2026-12-05 : strict, 7:59 for a long one is refused)
             fmt = 'extrait' if d.name.startswith('E') else 'lso' if d.name.startswith('LSO') else {'L': 'longue', 'F': 'film', 'S': 'short'}[code[0]]
-            s = duree.secondes(str(real[0]))
-            if not duree.dans(fmt, s):
-                lo, hi = duree.intervalle(fmt); missing.append(f'durée hors intervalle : {real[0].name} dure {duree.mmss(s)}, {fmt} = {duree.mmss(lo)} à {duree.mmss(hi)} (durees.toml)')
+            s = duree.secondes(str(real[0])); ch = ep.parts[ep.parts.index('episodes') - 2] if 'episodes' in ep.parts else 'nan_serieux'
+            if not duree.dans(fmt, s, ch):
+                lo, hi = duree.intervalle(fmt, ch); missing.append(f'durée hors intervalle : {real[0].name} dure {duree.mmss(s)}, {fmt} = {duree.mmss(lo)} à {duree.mmss(hi)} ({ch}/formats.toml)')
         if not mp4:
             missing.append(f'vidéo .mp4 : {d.relative_to(ep)}/')
         else:
