@@ -8,7 +8,7 @@ Default size: 1080×1920 (shorts). Long videos: 1920×1080, same pixel size.
 ## 1. Essence, and what it is not
 - A **narrated true story** in a bright 16-bit pixel world: everything, text included, in an indexed framebuffer scaled ×6 nearest-neighbour (9:16 = 180×320 px; 16:9 = 320×180 px).
 - **The world is colourful and in daylight**: blue sky, golden fields, red earth. Never gloomy.
-- **Game UI is seasoning only**: stamps (RATÉ, VRAI), proof badges (« VRAI · 1932 »), counters, a scoreboard, an inventory. Never a level/boss structure.
+- **Game UI is seasoning only**: stamps (RATÉ), counters, a scoreboard, an inventory. Never a level/boss structure.
 - Characters are **mute and illustrate**; no mascot; the narrator is never shown.
 Not a game parody, not a dark "mystery" channel look, not HD-2D, not CRT.
 
@@ -19,7 +19,7 @@ Not a game parody, not a dark "mystery" channel look, not HD-2D, not CRT.
 
 ## 3. Colour logic
 - Daylight palette everywhere. World whites use the darkenable white (19), never the UI white.
-- **Protected colours**: magenta `#FF3D8B` **only for the mise en lumière and the brand « ?! » (logo, thumbnail)**; cerise `#F43F5E` and coral `#FF6B3D` for stamps, alerts and numbers; UI white and UI ink for boxes. **Never gold in the UI** (gold wheat in the world is fine).
+- **Protected colours**: magenta `#FF3D8B` **only for the mise en lumière and the brand « ?! » (logo, thumbnail)**; cerise `#F43F5E` and coral `#FF6B3D` for stamps, alerts and numbers; UI white and UI ink for boxes.
 
 ## 4. Type & subtitles
 - Original pixel font (from pixel-rpg) **with French accents** (é è ê à ç É « » … ≈); capitals carry their accents above the cap.
