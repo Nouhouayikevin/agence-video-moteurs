@@ -9,10 +9,14 @@ needs its platform folders and a texts file with the « Textes ALT Instagram » 
 Sources: the episode root (what export.sh / extraits.sh write) and 09-export/ (texts files are edited there and win).
 Files at the root are moved, files in 09-export/ are copied. Never on a finished episode (ETAT.md « terminé »):
 episodes finished before 2026-11-08 keep their old layout (Kev's rule).
+Where the machine sets LIVRABLES (machines/<hostname>.env, e.g. the Windows Videos folder seen from WSL, Kev 2026-12-05) : the same folders are put
+there too, as $LIVRABLES/<channel>/<language>/<episode>/<code>-Extraits/E1/… : the .mp4 are MOVED (not in Git, Kev posts from there then deletes the
+folder), the .srt, thumbnails and texts are COPIED (Git keeps them). The check then finds the videos there.
 """
 if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
-import re, shutil, sys
+import os, re, shutil, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machine.charge()   # LIVRABLES (machines/<hostname>.env)
 
 PLATFORMS = ('tiktok', 'instagram', 'youtube')
 
@@ -61,6 +65,28 @@ def arrange(ep, code):
             place(t, carousel_dir(ep, code, c) / f'{c}-textes.md')
 
 
+def away(ep):
+    """The machine's deliverables folder for this episode ($LIVRABLES/<channel>/<language>/<episode>), or None."""
+    root = os.environ.get('LIVRABLES', '').strip()
+    if not root or 'episodes' not in ep.parts:
+        return None
+    i = ep.parts.index('episodes')
+    return Path(root) / ep.parts[i - 2] / ep.parts[i - 1] / ep.name
+
+
+def send(ep, code):
+    """Put every deliverable folder in the machine's deliverables folder : .mp4 moved, everything else copied."""
+    w = away(ep)
+    if not w:
+        return None
+    for d in [ep / code, ep / f'{code}-Extraits', ep / f'{code}-LSO', ep / f'{code}-Carrousel', ep / f'{code}-Carrousels']:
+        for f in sorted(d.rglob('*')) if d.is_dir() else []:
+            if f.is_file():
+                t = w / f.relative_to(ep); t.parent.mkdir(parents=True, exist_ok=True)
+                (shutil.move if f.suffix.lower() == '.mp4' else shutil.copy2)(str(f), str(t))
+    return w
+
+
 def carousel_dir(ep, code, c):
     return ep / f'{code}-Carrousel' if code.startswith('S') else ep / f'{code}-Carrousels' / c
 
@@ -83,6 +109,8 @@ def check(ep, code):
     for d in videos:
         stem = code if d.name == code else f'{code}-{d.name}'
         mp4 = [p for p in d.glob('*.mp4')] if d.exists() else []
+        if not mp4 and away(ep):   # moved to the machine's deliverables folder (LIVRABLES)
+            w = away(ep) / d.relative_to(ep); mp4 = [d / p.name for p in w.glob('*.mp4')] if w.exists() else []
         if not mp4:
             missing.append(f'vidéo .mp4 : {d.relative_to(ep)}/')
         else:
@@ -124,6 +152,8 @@ def main():
         if etat.exists() and re.search(r'Étape en cours\s*:\s*terminé', etat.read_text(encoding='utf-8')):
             sys.exit(f'{ep.name} est terminé : on ne le range pas (règle de Kev du 2026-11-08).')
         arrange(ep, code)
+        w = send(ep, code)
+        if w: print(f'livrables posés dans {w} (vidéos déplacées, le reste copié)')
     missing = check(ep, code)
     if missing:
         print('MANQUE :'); [print('  -', m) for m in missing]; sys.exit(1)
