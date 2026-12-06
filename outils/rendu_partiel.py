@@ -30,7 +30,7 @@ for f in glob.glob(film + '/*.js'):
     t = tempfile.mktemp(suffix='.mjs'); shutil.copy(f, t); run('node', '--check', t); os.remove(t)
 shutil.copy('04-decoupage/decoupage.json', film)
 cnt = lambda v: int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets',
-                                    '-of', 'csv=p=0', v], capture_output=True, text=True, check=True).stdout)
+                                    '-of', 'csv=p=0', v], capture_output=True, text=True, check=True).stdout.strip().split(',')[0])   # some ffprobe builds print « 14602, » (trailing comma)
 N = cnt(muet)
 keys = [round(float(x.strip(','))  * FPS) for x in subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-skip_frame', 'nokey', '-show_entries',
         'frame=pts_time', '-of', 'csv=p=0', muet], capture_output=True, text=True, check=True).stdout.split() if x.strip(',')]
