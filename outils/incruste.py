@@ -52,10 +52,14 @@ def main(a):
         inp = ['-ss', f'{a0:.3f}', '-t', f'{d:.3f}', '-i', film]; fl = [f'color=c=black:s={W}x{H}:d={d:.3f}:r=24[b0]']
         for i, c in enumerate(LL, 1):
             src = os.path.join(med, c['src']); img = src.lower().endswith(('.jpg', '.jpeg', '.png', '.webp'))
-            inp += (['-loop', '1', '-t', f"{c['d']:.3f}"] if img else ['-ss', f"{c['in']:.3f}", '-t', f"{c['d']:.3f}"]) + ['-i', src]
+            # read 2 frames more than shown: a layer read for exactly d ended one frame before its window, and eof_action=pass showed the black
+            # under the green on the frame between two tracked layers (L007 plan 9: a black screen 3 times a second, 2026-12-06)
+            # and 2 frames before / after its window (2026-12-06: the first frame of each real clip was still black, the green keyed over nothing);
+            # safe: the film is keyed ON TOP, a layer only shows through the green of its own screen
+            P = 2 / 24; inp += (['-loop', '1', '-t', f"{c['d'] + 2 * P + 2 / 24:.3f}"] if img else ['-ss', f"{max(0, c['in'] - P):.3f}", '-t', f"{c['d'] + 2 * P + 2 / 24:.3f}"]) + ['-i', src]
             x, y, w, h = c['rect']; cr = f"crop={c['crop'][2]}:{c['crop'][3]}:{c['crop'][0]}:{c['crop'][1]}," if c.get('crop') else ''
-            fl.append(f"[{i}:v]{cr}scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=24,setpts=PTS-STARTPTS+{c['t']:.3f}/TB[v{i}]")
-            fl.append(f"[b{i-1}][v{i}]overlay={x}:{y}:eof_action=pass:enable='between(t,{c['t']:.3f},{c['t'] + c['d']:.3f})'[b{i}]")
+            fl.append(f"[{i}:v]{cr}scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=24,setpts=PTS-STARTPTS+{c['t'] - P:.3f}/TB[v{i}]")
+            fl.append(f"[b{i-1}][v{i}]overlay={x}:{y}:eof_action=pass:enable='gte(t,{c['t'] - P:.3f})*lt(t,{c['t'] + c['d'] + P:.3f})'[b{i}]")
         fl.append(f"[0:v]setpts=PTS-STARTPTS,chromakey=0x00ff00:0.18:0.04[k];[b{len(LL)}][k]overlay=0:0:shortest=1[v]")
         r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error'] + inp + ['-filter_complex', ';'.join(fl), '-map', '[v]', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-an', part])
         if r: print('ERREUR morceau', k); return r
@@ -75,7 +79,26 @@ def main(a):
     import shutil; shutil.rmtree(tmp)
     d2 = dur(out); assert abs(d2 - D) < .1, f'durée {d2:.2f} ≠ film {D:.2f}'
     print('incrusté :', out, f'({len(L)} extraits, {n} morceaux, {d2:.1f} s)', ('+ son : ' + son) if son and aud else '')
+    trous(film, out)
     return 0
+
+
+def trous(film, out, W=160, H=90):
+    """Frames where the film's green screen came out black (a real clip missing on that frame): the green of the muted film, black in the result.
+    A dark frame of the real clip itself also counts: look at each time listed. (2026-12-06: one black frame at the start of each real clip.)"""
+    try: import numpy as np
+    except ImportError: print("contrôle des écrans sauté : numpy absent (lancer incruste.py avec ~/lemo-opuscar/.venv/bin/python)"); return
+    rd = lambda f: subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'scale={W}:{H}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    a, b, n, bad = rd(film), rd(out), 0, []
+    while True:
+        x, y = a.stdout.read(W * H * 3), b.stdout.read(W * H * 3)
+        if len(x) < W * H * 3 or len(y) < W * H * 3: break
+        x = np.frombuffer(x, np.uint8).reshape(H, W, 3).astype(int); y = np.frombuffer(y, np.uint8).reshape(H, W, 3).astype(int)
+        g = (x[..., 1] > 150) & (x[..., 0] < 110) & (x[..., 2] < 110)
+        if g.sum() > 12 and (y[g].max(1) < 24).mean() > .6: bad.append(round(n / 24, 2))
+        n += 1
+    a.kill(); b.kill()
+    print(f'contrôle des écrans : {len(bad)} image(s) où le vert est devenu noir' + (' : ' + ' '.join(map(str, bad[:30])) if bad else ''))
 
 if __name__ == '__main__':
     assert layers_in([{'t': 50, 'd': 20, 'in': 5}], 60, 120) == [{'t': 0, 'd': 10, 'in': 15}]   # self-check: a layer cut at a chunk start keeps its source position
