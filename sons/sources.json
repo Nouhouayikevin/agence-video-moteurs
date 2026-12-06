@@ -856,5 +856,15 @@
   "banque": "grillons.mp3",
   "p_real": 0.95,
   "ajout": "L007, 2026-12-06 (Openverse)"
+ },
+ "neon": {
+  "fichier": "neon.mp3",
+  "titre": "neon sign buzz hum frizzy mono1.flac",
+  "auteur": "kyles",
+  "licence": "cc0",
+  "source": "https://freesound.org/people/kyles/sounds/637727",
+  "banque": "neon.mp3",
+  "p_real": 0.96,
+  "ajout": "L007, 2026-12-06 (Openverse)"
  }
 }

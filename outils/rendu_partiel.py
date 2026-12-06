@@ -19,7 +19,7 @@ LIB = os.path.expanduser(os.environ.get('LIB', '~/lemo-opuscar'))
 FPS = 24
 plans = sys.argv[1:]
 if not plans: sys.exit(__doc__)
-D = json.load(open('04-decoupage/decoupage.json')); PL = {str(p['plan']): p for p in D['plans']}   # plan names can be numbers in decoupage.json
+D = json.load(open('04-decoupage/decoupage.json')); nc = [0]; PL = {(f'c{(nc.__setitem__(0, nc[0] + 1), nc[0])[1]}' if p['plan'] == 'carte' else str(p['plan'])): p for p in D['plans']}   # chapter cards: c1…c4, as main.js names them   # plan names can be numbers in decoupage.json
 miss = [n for n in plans if n not in PL]
 if miss: sys.exit(f'plans inconnus : {miss} ; connus : {list(PL)}')
 muet = glob.glob('05-rendu/*-rendu-muet.mp4'); assert len(muet) == 1, muet; muet = os.path.abspath(muet[0])

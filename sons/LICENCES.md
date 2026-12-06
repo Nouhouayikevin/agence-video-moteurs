@@ -79,3 +79,4 @@ Ajoutés pour L005 (2026-11-15, accord permanent de Kev pour Openverse CC0, lice
 - `porte-garage.mp3` : « mechanical garage door opening, near miked », drewhalasz, CC0 1.0, https://freesound.org/people/drewhalasz/sounds/462233 (Earshot : réel 0,97 ; « grande porte de garage qui monte » fort, z +5,9 à 1,1-3,4 s).
 - `toc-porte.mp3` : « Knock on Door 2 », NachtmahrTV, CC0 1.0, https://freesound.org/people/NachtmahrTV/sounds/571671 (Earshot : réel 0,98 ; deux coups de jointures z +4,1 à 1,54-1,92 s).
 - `grillons.mp3` : « Crickets Night 2 », PhilllChabbb, CC0 1.0, https://freesound.org/people/PhilllChabbb/sounds/245834 (Earshot : réel 0,95 ; « grillons la nuit » fort, z +4,7).
+- `neon.mp3` : « neon sign buzz hum frizzy mono1.flac », kyles, CC0 1.0, https://freesound.org/people/kyles/sounds/637727 (Earshot : réel 0,96 ; « enseigne au néon qui grésille » fort, z +3,6).
