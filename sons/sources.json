@@ -866,5 +866,15 @@
   "banque": "neon.mp3",
   "p_real": 0.96,
   "ajout": "L007, 2026-12-06 (Openverse)"
+ },
+ "radio-reglage": {
+  "fichier": "radio-reglage.mp3",
+  "titre": "AM Tuning.wav",
+  "auteur": "NobodyYouKnowOf",
+  "licence": "cc0",
+  "source": "https://freesound.org/people/NobodyYouKnowOf/sounds/261873",
+  "banque": "radio-reglage.mp3",
+  "p_real": 0.87,
+  "ajout": "L007, 2026-12-06 (Openverse)"
  }
 }
