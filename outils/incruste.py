@@ -49,7 +49,13 @@ def main(a):
     for k, (a0, b0) in enumerate(cuts):
         part = os.path.join(tmp, f'{k:03d}.mp4'); parts.append(part)
         LL = layers_in(L, a0, b0); d = b0 - a0
-        inp = ['-ss', f'{a0:.3f}', '-t', f'{d:.3f}', '-i', film]; fl = [f'color=c=black:s={W}x{H}:d={d:.3f}:r=24[b0]']
+        # the film window is first re-encoded alone, in one fixed format: a film patched by rendu_partiel.py mixes yuvj420p and yuv420p pieces,
+        # and a complex filtergraph cannot reconfigure when the input format changes mid-stream (« Error reinitializing filters », L007 2026-12-06)
+        norm = os.path.join(tmp, f'{k:03d}-film.mp4')
+        r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error', '-ss', f'{a0:.3f}', '-t', f'{d:.3f}', '-i', film, '-vf', f'setpts=PTS-STARTPTS,fps=24,scale={W}:{H},format=yuv420p,setsar=1',
+                             '-c:v', 'libx264', '-crf', '10', '-preset', 'ultrafast', '-an', norm])
+        if r: print('ERREUR film du morceau', k + 1); return r
+        inp = ['-i', norm]; fl = [f'color=c=black:s={W}x{H}:d={d:.3f}:r=24[b0]']
         for i, c in enumerate(LL, 1):
             src = os.path.join(med, c['src']); img = src.lower().endswith(('.jpg', '.jpeg', '.png', '.webp'))
             # read 2 frames more than shown: a layer read for exactly d ended one frame before its window, and eof_action=pass showed the black
@@ -62,12 +68,12 @@ def main(a):
             fl.append(f"[b{i-1}][v{i}]overlay={x}:{y}:eof_action=pass:enable='gte(t,{c['t'] - P:.3f})*lt(t,{c['t'] + c['d'] + P:.3f})'[b{i}]")
         # the film is normalised first (size, pixel format, timestamps): a film patched by rendu_partiel.py can change its stream parameters
         # in the middle of a window, and a complex filtergraph then fails (« Error reinitializing filters », L007 2026-12-06, a window with no layer)
-        NORM = f"setpts=PTS-STARTPTS,fps=24,scale={W}:{H},format=yuv420p,setsar=1"
+        NORM = 'setpts=PTS-STARTPTS'
         fl.append(f"[0:v]{NORM},chromakey=0x00ff00:0.18:0.04[k];[b{len(LL)}][k]overlay=0:0:shortest=1[v]")
         enc = ['-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-an', part]
         if not LL: r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error'] + inp + ['-vf', NORM] + enc)   # no real clip here: the film as it is
         else: r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error'] + inp + ['-filter_complex', ';'.join(fl), '-map', '[v]'] + enc)
-        if r: print('ERREUR morceau', k); return r
+        if r: print('ERREUR morceau', k + 1); return r   # numbered from 1, like the progress lines
         print(f'morceau {k + 1}/{n} ({len(LL)} extraits)', flush=True)
     with open(os.path.join(tmp, 'liste.txt'), 'w') as f: f.writelines(f"file '{os.path.abspath(p)}'\n" for p in parts)
     r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', os.path.join(tmp, 'liste.txt'), '-c', 'copy', out])
