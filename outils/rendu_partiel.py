@@ -66,6 +66,10 @@ try:
     out = f'{W}/out.mp4'
     run('ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f'{W}/list.txt', '-c', 'copy', out)
     n2 = cnt(out); err = subprocess.run(['ffmpeg', '-v', 'error', '-i', out, '-f', 'null', '-'], capture_output=True, text=True).stderr.strip()
+    if n2 == N and err and 'monotonically' in err:   # a muted film glued many times: two pieces share a timestamp at a join (L007, 2026-12-06) → one clean re-encode at a constant 24 i/s
+        print('jointures aux horodatages qui se chevauchent : réencodage du film entier (quelques minutes)', flush=True)
+        o2 = f'{W}/out2.mp4'; run('ffmpeg', '-y', '-loglevel', 'error', '-fflags', '+genpts', '-i', out, '-fps_mode', 'cfr', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', '-an', o2)
+        out = o2; n2 = cnt(out); err = subprocess.run(['ffmpeg', '-v', 'error', '-i', out, '-f', 'null', '-'], capture_output=True, text=True).stderr.strip()
     assert n2 == N and not err, f'recollage raté ({n2} images au lieu de {N}) {err[:300]} : ancienne vidéo gardée'
     os.replace(out, muet); print(f'ok : {muet} ({N} images), {sum(b - a for a, b in M)} images refaites')
 finally:
