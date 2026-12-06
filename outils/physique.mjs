@@ -11,10 +11,12 @@ const dir = process.argv[2], arg = (k, d) => { const i = process.argv.indexOf(k)
 const STEP = +arg('--step', .5), [w, h] = arg('--size', '1920x1080').split('x').map(Number);
 const { browser, page } = await openDemo(dir, { w, h, q: arg('--q', '') });
 if (process.argv.includes('--sans-image')) await page.evaluate(() => { window.NODRAW = true; });   // films whose hd.render() honours window.NODRAW: scene placed, not drawn (L004 EN, 2026-11-19)
-const out = await page.evaluate(STEP => {
-  const res = {}, D = window.DEC || null;
-  const plans = (window.PLANS || []);
-  for (let t = 0; t <= window.DUR; t += STEP) {
+// the film by slices of 30 s, one progress line each (Kev, 2026-12-06: a check that ran 2 h without saying where it was)
+const DUR = await page.evaluate(() => window.DUR), T0 = Date.now(); let out = [];
+for (let a = 0; a <= DUR; a += 30) {
+out = await page.evaluate(([STEP, a, b]) => {
+  const res = window.__PHY ??= {};
+  for (let t = a; t < b && t <= window.DUR; t += STEP) {
     window.render(t); const H = window.__HD; if (!H || !H.S) continue;
     const { THREE, S, people } = H; const vis = people.filter(p => { if (!p.visible) return false; let o = p; while (o.parent) { if (!o.visible) return false; o = o.parent; } return o === S; });
     if (!vis.length) continue;
@@ -28,7 +30,10 @@ const out = await page.evaluate(STEP => {
       rc.set(new THREE.Vector3(c.x, c.y + .25, c.z), new THREE.Vector3(0, 1, 0)); rc.far = .85; const up = rc.intersectObjects(solids, false)[0]; if (up) add(`SOUS ${i}`, `objet à ${(up.distance + .25).toFixed(2)} m au-dessus des pieds`); });
   }
   return Object.values(res);
-}, STEP);
+}, [STEP, a, Math.min(a + 30, DUR + STEP)]);
+const done = Math.min(a + 30, DUR), el = (Date.now() - T0) / 1000;
+console.log(`physique : ${done.toFixed(0)}/${DUR.toFixed(0)} s du film, ${out.length} point(s), ${Math.round(el)} s écoulées, reste ~${Math.round(el / done * (DUR - done))} s`);
+}
 await browser.close(); closeServer();
 const mm = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 for (const r of out.sort((a, b) => a.t0 - b.t0)) console.log(`plan ${r.plan}  ${mm(r.t0)}–${mm(r.t1)}  ${r.k}  (${r.n}×)  ${r.s}`);
