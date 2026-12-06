@@ -826,5 +826,35 @@
   "banque": "marteau-juge.mp3",
   "p_real": 0.98,
   "entendu": "a gavel striking a wooden block (z +3.0)"
+ },
+ "porte-garage": {
+  "fichier": "porte-garage.mp3",
+  "titre": "mechanical garage door opening, near miked",
+  "auteur": "drewhalasz",
+  "licence": "cc0",
+  "source": "https://freesound.org/people/drewhalasz/sounds/462233",
+  "banque": "porte-garage.mp3",
+  "p_real": 0.97,
+  "ajout": "L007, 2026-12-06 (Openverse)"
+ },
+ "toc-porte": {
+  "fichier": "toc-porte.mp3",
+  "titre": "Knock on Door 2",
+  "auteur": "NachtmahrTV",
+  "licence": "cc0",
+  "source": "https://freesound.org/people/NachtmahrTV/sounds/571671",
+  "banque": "toc-porte.mp3",
+  "p_real": 0.98,
+  "ajout": "L007, 2026-12-06 (Openverse)"
+ },
+ "grillons": {
+  "fichier": "grillons.mp3",
+  "titre": "Crickets Night 2",
+  "auteur": "PhilllChabbb",
+  "licence": "cc0",
+  "source": "https://freesound.org/people/PhilllChabbb/sounds/245834",
+  "banque": "grillons.mp3",
+  "p_real": 0.95,
+  "ajout": "L007, 2026-12-06 (Openverse)"
  }
 }
