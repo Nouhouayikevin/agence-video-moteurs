@@ -60,8 +60,13 @@ def main(a):
             x, y, w, h = c['rect']; cr = f"crop={c['crop'][2]}:{c['crop'][3]}:{c['crop'][0]}:{c['crop'][1]}," if c.get('crop') else ''
             fl.append(f"[{i}:v]{cr}scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=24,setpts=PTS-STARTPTS+{c['t'] - P:.3f}/TB[v{i}]")
             fl.append(f"[b{i-1}][v{i}]overlay={x}:{y}:eof_action=pass:enable='gte(t,{c['t'] - P:.3f})*lt(t,{c['t'] + c['d'] + P:.3f})'[b{i}]")
-        fl.append(f"[0:v]setpts=PTS-STARTPTS,chromakey=0x00ff00:0.18:0.04[k];[b{len(LL)}][k]overlay=0:0:shortest=1[v]")
-        r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error'] + inp + ['-filter_complex', ';'.join(fl), '-map', '[v]', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-an', part])
+        # the film is normalised first (size, pixel format, timestamps): a film patched by rendu_partiel.py can change its stream parameters
+        # in the middle of a window, and a complex filtergraph then fails (« Error reinitializing filters », L007 2026-12-06, a window with no layer)
+        NORM = f"setpts=PTS-STARTPTS,fps=24,scale={W}:{H},format=yuv420p,setsar=1"
+        fl.append(f"[0:v]{NORM},chromakey=0x00ff00:0.18:0.04[k];[b{len(LL)}][k]overlay=0:0:shortest=1[v]")
+        enc = ['-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-an', part]
+        if not LL: r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error'] + inp + ['-vf', NORM] + enc)   # no real clip here: the film as it is
+        else: r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error'] + inp + ['-filter_complex', ';'.join(fl), '-map', '[v]'] + enc)
         if r: print('ERREUR morceau', k); return r
         print(f'morceau {k + 1}/{n} ({len(LL)} extraits)', flush=True)
     with open(os.path.join(tmp, 'liste.txt'), 'w') as f: f.writelines(f"file '{os.path.abspath(p)}'\n" for p in parts)
