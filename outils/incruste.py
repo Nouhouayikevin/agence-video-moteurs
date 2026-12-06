@@ -18,6 +18,7 @@ import json, os, subprocess, sys
 def dur(f):
     return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).strip())
 
+MAXL = int(os.environ.get('MAXL', 20))   # layers per ffmpeg pass at most (~2 GB of RAM)
 CHUNK = float(os.environ.get('CHUNK', 60))   # seconds of film per ffmpeg pass (2026-12-06: one pass with 247 inputs took 10.8 GB of RAM + 15 GB of swap and froze the PC)
 
 def layers_in(L, a, b):
@@ -39,9 +40,14 @@ def main(a):
     for c in L:
         assert os.path.exists(os.path.join(med, c['src'])), 'média absent : ' + c['src'] + ' (python3 outils/medias.py <épisode>)'
     tmp = out + '.morceaux'; os.makedirs(tmp, exist_ok=True); parts = []
-    n = int(-(-D // CHUNK))
-    for k in range(n):
-        a0, b0 = k * CHUNK, min(D, (k + 1) * CHUNK); part = os.path.join(tmp, f'{k:03d}.mp4'); parts.append(part)
+    cuts, a0 = [], 0.
+    while a0 < D - 1e-6:   # windows of CHUNK s at most, halved until they hold MAXL layers or fewer (a dense minute had 105 → 9.9 GB)
+        b0 = min(D, a0 + CHUNK)
+        while len(layers_in(L, a0, b0)) > MAXL and b0 - a0 > 2: b0 = a0 + round((b0 - a0) / 2 * 24) / 24
+        cuts.append((a0, b0)); a0 = b0
+    n = len(cuts)
+    for k, (a0, b0) in enumerate(cuts):
+        part = os.path.join(tmp, f'{k:03d}.mp4'); parts.append(part)
         LL = layers_in(L, a0, b0); d = b0 - a0
         inp = ['-ss', f'{a0:.3f}', '-t', f'{d:.3f}', '-i', film]; fl = [f'color=c=black:s={W}x{H}:d={d:.3f}:r=24[b0]']
         for i, c in enumerate(LL, 1):
