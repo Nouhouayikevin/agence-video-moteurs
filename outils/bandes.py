@@ -34,7 +34,7 @@ else:
     cols, cw = (6, 320) if w > h else (8, 200)
     for i, p in enumerate(P):
         a, b = p['debut'], p['fin']; rows = (int((b - a) / .2) + cols) // cols
-        ff(a, b, f'fps=5,scale={cw}:-1,tile={cols}x{rows}', f"{out}/{i:03d}_{p['plan']}.jpg")
+        ff(a, b, f'trim=start=0:end={b - a:.3f},setpts=PTS-STARTPTS,fps=5,scale={cw}:-1,tile={cols}x{rows}', f"{out}/{i:03d}_{p['plan']}.jpg")   # trim: fast seeking decodes from the keyframe before, those frames get negative times and fps kept them (bands ~3 s off, L007 2026-12-07)
     print(len(P), 'bandes')
 coupes = [p['debut'] for p in P[1:]] + (D.get('coupes', []) if dec != '-' and isinstance(D, dict) else [])   # + the montage's own cuts inside a shot (F002 and after : 05-rendu/film/cuts.json, outils/bandes_tout.py)
 sauts = [t for t in changes() if not any(abs(t - c) < .15 for c in coupes)]
