@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def video(ep, rel):
     p = ep / rel
     if p.exists(): return p
+    if (ep / p.name).exists(): return ep / p.name   # before outils/livrer.py: the video still at the episode root
     w = livrer.away(ep)
     return (w / rel) if w and (w / rel).exists() else None
 
