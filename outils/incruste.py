@@ -15,6 +15,13 @@ Sortie : la vidéo incrustée (H.264, même cadence, sans son) et, avec --son, u
 """
 import json, os, subprocess, sys
 
+_DIMS = {}
+def dims(src):   # width, height of a media file (cached)
+    if src not in _DIMS:
+        o = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.split(',')
+        _DIMS[src] = (int(o[0]), int(o[1]))
+    return _DIMS[src]
+
 def dur(f):
     return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).strip())
 
@@ -63,7 +70,12 @@ def main(a):
             # and 2 frames before / after its window (2026-12-06: the first frame of each real clip was still black, the green keyed over nothing);
             # safe: the film is keyed ON TOP, a layer only shows through the green of its own screen
             P = 2 / 24; inp += (['-loop', '1', '-t', f"{c['d'] + 2 * P + 2 / 24:.3f}"] if img else ['-ss', f"{max(0, c['in'] - P):.3f}", '-t', f"{c['d'] + 2 * P + 2 / 24:.3f}"]) + ['-i', src]
-            x, y, w, h = c['rect']; m = round(.06 * max(w, h)); x, y, w, h = x - m, y - m, w + 2 * m, h + 2 * m; cr = f"crop={c['crop'][2]}:{c['crop'][3]}:{c['crop'][0]}:{c['crop'][1]}," if c.get('crop') else ''   # rect + 6 % margin: a fast camera moved the green past the rect (EN plan 84) ; safe, the film is keyed on top
+            x, y, w0, h0 = c['rect']; m = round(.06 * max(w0, h0)); x, y, w, h = x - m, y - m, w0 + 2 * m, h0 + 2 * m   # rect + 6 % margin: a fast camera moved the green past the rect (EN plan 84) ; safe, the film is keyed on top
+            cr = ''
+            if c.get('crop'):   # the crop grows by the same margin (inside the source): the chosen framing lands exactly in the green, its edges are no longer eaten (L007 revue V2: the Reddit post, the articles cut on both sides)
+                cx, cy, cw, ch = c['crop']; SW, SH = dims(src); nw, nh = min(SW, round(cw * w / w0)), min(SH, round(ch * h / h0))
+                nx, ny = min(max(0, round(cx - (nw - cw) / 2)), SW - nw), min(max(0, round(cy - (nh - ch) / 2)), SH - nh)
+                cr = f"crop={nw}:{nh}:{nx}:{ny},"
             fl.append(f"[{i}:v]{cr}scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=24,setpts=PTS-STARTPTS+{c['t'] - P:.3f}/TB[v{i}]")
             fl.append(f"[b{i-1}][v{i}]overlay={x}:{y}:eof_action=pass:enable='gte(t,{c['t'] - P:.3f})*lt(t,{c['t'] + c['d'] + P:.3f})'[b{i}]")
         # the film is normalised first (size, pixel format, timestamps): a film patched by rendu_partiel.py can change its stream parameters
