@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""duree.py : durée et part de style de chaque format, par chaîne (~/agence-video/<chaîne>/formats.toml, Kev 2026-12-05).
+"""duree.py : durée et part de style de chaque format, par chaîne (~/MyStudio/<chaîne>/formats.toml, Kev 2026-12-05).
     python3 outils/duree.py longue                       # étape 0 : tire la durée visée AU HASARD dans l'intervalle (+ mots à écrire en FR et en EN)
     python3 outils/duree.py --liste                      # les intervalles et les parts de style
     python3 outils/duree.py --verifier extrait F002-E1.mp4   # (ou un nombre de secondes) : OK, ou REFUS et code 1 : bornes strictes
@@ -7,7 +7,7 @@ Chaîne : --chaine <dossier> (défaut : nan_serieux). Formats : short, lso, extr
 """
 import os, random, subprocess, sys, tomllib
 
-AGENCE = os.path.expanduser('~/agence-video')
+AGENCE = os.path.expanduser('~/MyStudio')
 FORMATS = ('short', 'lso', 'extrait', 'longue', 'film')
 mmss = lambda s: f'{int(s) // 60}:{int(round(s)) % 60:02d}'
 

@@ -1,7 +1,7 @@
 """Rendu partiel : refaire seulement les plans touchés d'une vidéo déjà rendue, puis les recoller (Kev, 2026-11-14 : « ne pas attendre une heure
 pour corriger un morceau »). Quelques minutes au lieu d'une heure.
 
-Usage, depuis le dossier de l'épisode :  python3 ~/agence-video/outils/rendu_partiel.py 45 '41 ✦' 21
+Usage, depuis le dossier de l'épisode :  python3 ~/MyStudio/outils/rendu_partiel.py 45 '41 ✦' 21
   (les noms de plans de 04-decoupage/decoupage.json ; ensuite, comme d'habitude : son.py, mux.sh, contrôles)
 
 Comment : la vidéo muette (05-rendu/*-rendu-muet.mp4) est coupée sur ses images clés autour de chaque plan ; seuls ces morceaux sont

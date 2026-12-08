@@ -16,7 +16,7 @@ Le script ne rend rien d'autre ; il s'arrête avec « ERREUR : … » ; la machi
 AIDE
 exit 0;; esac
 film=$(realpath "$1"); out=$(realpath -m "$2"); sz=${3:-1920x1080}; q=${4:-}; STEP=${STEP:-90}
-C=$HOME/.local/bin/colab; O=$HOME/agence-video/outils; export COLAB_SESSION=morceaux
+C=$HOME/.local/bin/colab; O=$HOME/MyStudio/outils; export COLAB_SESSION=morceaux
 DUR=$(python3 -c "import json,sys;d=json.load(open('$film/decoupage.json'));print(d['duree_finale'])")
 [ -z "$q" ] || DUR=$(python3 -c "import json,urllib.parse as u;q=dict(u.parse_qsl('$q'));print(json.load(open('$film/ext.json'))[q['ext']]['dur'] if 'ext' in q else $DUR)")
 P=$(dirname "$out")/.morceaux-$(basename "$out" .mp4)

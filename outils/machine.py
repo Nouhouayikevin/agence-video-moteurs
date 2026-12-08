@@ -1,10 +1,10 @@
-"""Réglages de LA MACHINE où l'on tourne (~/agence-video/machines/<hostname>.env), pour les scripts Python.
+"""Réglages de LA MACHINE où l'on tourne (~/MyStudio/machines/<hostname>.env), pour les scripts Python.
 import machine; machine.charge()  -> remplit os.environ sans écraser ce qui y est déjà (même règle que machine.sh)."""
 import os, socket, sys
 
 def charge():
     nom = 'colab' if os.path.isdir('/content') else socket.gethostname()
-    f = os.path.expanduser(f'~/agence-video/machines/{nom}.env')
+    f = os.path.expanduser(f'~/MyStudio/machines/{nom}.env')
     if os.path.exists(f):
         for ligne in open(f):
             ligne = ligne.split('#', 1)[0].strip()

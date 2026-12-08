@@ -4,7 +4,7 @@ Mesure exacte sur le signal (corrélation), en deux temps, toutes les 30 s :
      (une voix de montage pas refaite après un changement de voix échoue ici) ;
   2. la voix de montage tombe-t-elle au même endroit dans le son du .mp4 final ?
 Échec si un écart dépasse 0,04 s (une image). La transcription whisper ne sert pas à ça : ses horodatages dérivent de 0,2 à 0,3 s sur 10 min.
-Usage, depuis le dossier de l'épisode :  ~/lemo-opuscar/.venv/bin/python ~/agence-video/outils/synchro.py 06-son/L003-v1.mp4
+Usage, depuis le dossier de l'épisode :  ~/lemo-opuscar/.venv/bin/python ~/MyStudio/outils/synchro.py 06-son/L003-v1.mp4
 """
 if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import os, json, subprocess, sys, numpy as np, soundfile as sf

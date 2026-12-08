@@ -9,7 +9,7 @@
 # the battery charges again) it resumes (SIGCONT). Frozen, the PC draws little and the charger refills the battery.
 case "$1" in -h|--help) sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "$0"; exit 0;; esac   # quick help: the header above, nothing run
 [ $# -gt 0 ] || { echo "usage: sh outils/rendu.sh <command…>"; exit 2; }
-. "$HOME/agence-video/outils/machine.sh"
+. "$HOME/MyStudio/outils/machine.sh"
 BAT=${BAT:-/sys/class/power_supply/BAT0}; BAS=${BAS:-25}; HAUT=${HAUT:-40}; PAS=${PAS:-30}
 mkdir -p ~/.cache/rendu-temp; L=${LOG:-~/.cache/rendu-temp/$(date +%Y%m%d-%H%M).log}
 ( while :; do
@@ -17,7 +17,7 @@ mkdir -p ~/.cache/rendu-temp; L=${LOG:-~/.cache/rendu-temp/$(date +%Y%m%d-%H%M).
     echo >> "$L"; sync "$L"; sleep 60
   done ) & TL=$!
 echo "journal : $L"
-INH="systemd-inhibit --what=idle:sleep --who=agence-video --why=rendu --mode=block"
+INH="systemd-inhibit --what=idle:sleep --who=MyStudio --why=rendu --mode=block"
 $INH true 2>/dev/null || { INH=; echo "veille : pas bloquée (systemd-inhibit refusé, ex. WSL : Windows gère la veille)" | tee -a "$L"; }
 setsid $INH "$@" & P=$!   # own process group: one signal freezes every render worker
 trap 'kill $TL 2>/dev/null; /bin/kill -CONT -- -$P 2>/dev/null' EXIT INT TERM

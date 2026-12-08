@@ -1,10 +1,10 @@
 #!/bin/sh
 # Voix + contrôle whisper sur Google Colab (carte graphique de Google : le PC ne calcule pas). Depuis 03-voix/ d'un épisode :
-#   sh ~/agence-video/outils/voix_colab.sh [fr|en] [premier dernier]
+#   sh ~/MyStudio/outils/voix_colab.sh [fr|en] [premier dernier]
 # Envoie l'échantillon de voix (nan_serieux/voix/), les phrases sans .wav, seeds.txt ; génère (voix_colab.py), contrôle (whisper_colab.py),
 # rapatrie phrases/NNN.wav et controle-colab.txt, puis libère la machine. Il faut le Colab CLI connecté (INSTALLATION.md).
 case "$1" in -h|--help) cat <<'AIDE'
-usage : sh ~/agence-video/outils/voix_colab.sh [fr|en] [premier dernier]      (depuis le dossier 03-voix/ d'un épisode, d'un extrait ou d'une LSO)
+usage : sh ~/MyStudio/outils/voix_colab.sh [fr|en] [premier dernier]      (depuis le dossier 03-voix/ d'un épisode, d'un extrait ou d'une LSO)
 
   Génère sur Google chaque phrases/NNN.txt qui n'a pas encore son phrases/NNN.wav (voix maison, VoxCPM2, mêmes réglages que VoiceStudio :
   graine de seeds.txt, 42 sinon ; guidance 2.8), puis contrôle chaque .wav avec whisper large-v3-turbo.
@@ -15,7 +15,7 @@ usage : sh ~/agence-video/outils/voix_colab.sh [fr|en] [premier dernier]      (d
 AIDE
 exit 0;; esac
 set -e
-L=${1:-fr}; A=${2:-1}; B=${3:-999}; O=$HOME/agence-video/outils; V=$HOME/agence-video/nan_serieux/voix; S=voix$$
+L=${1:-fr}; A=${2:-1}; B=${3:-999}; O=$HOME/MyStudio/outils; V=$HOME/MyStudio/nan_serieux/voix; S=voix$$
 REF=$V/voix-maison-reference.wav; [ "$L" = en ] && REF=$V/voix-maison-reference-en.wav
 T=$(mktemp -d); python3 - "$V/VOIX.md" "$L" > "$T/ref.txt" <<'PY'
 import sys, re

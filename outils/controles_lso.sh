@@ -18,7 +18,7 @@ if ! $A lance "$E" "true" >/dev/null 2>&1; then
   timeout 60 "$HOME/.local/bin/colab" stop -s "$COLAB_SESSION" >/dev/null 2>&1; log "machine sans carte"; CPU=1 $A start | tail -1; log "envoi de l'épisode"; $A envoie "$E" | tail -1
 fi
 for x in "$@"; do
-  log "$x sous-titres"; $A lance "$E" "node ~/agence-video/outils/soustitres.mjs $x/05-rendu/film --croise --sans3d --q 'v=1&ext=$x' 2>&1 | tail -12"
-  log "$x physique";    $A lance "$E" "node ~/agence-video/outils/physique.mjs $x/05-rendu/film --sans-image --step 1 --q 'v=1&ext=$x' --size 1080x1920 2>&1 | tail -25"
+  log "$x sous-titres"; $A lance "$E" "node ~/MyStudio/outils/soustitres.mjs $x/05-rendu/film --croise --sans3d --q 'v=1&ext=$x' 2>&1 | tail -12"
+  log "$x physique";    $A lance "$E" "node ~/MyStudio/outils/physique.mjs $x/05-rendu/film --sans-image --step 1 --q 'v=1&ext=$x' --size 1080x1920 2>&1 | tail -25"
 done
 timeout 60 "$HOME/.local/bin/colab" stop -s "$COLAB_SESSION" >/dev/null 2>&1; log "fin"

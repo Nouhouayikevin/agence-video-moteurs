@@ -1,5 +1,5 @@
 // Logique physique mesurée dans la 3D (Kev, 2026-11-17 : des gens qui rentrent dans les tables, la caisse, les caddies ; quelqu'un assis enfoncé dans un fauteuil).
-// node ~/agence-video/outils/physique.mjs <dossier film> [--step 0.5] [--q "v=1&ext=LSO1"] [--size 1080x1920]
+// node ~/MyStudio/outils/physique.mjs <dossier film> [--step 0.5] [--q "v=1&ext=LSO1"] [--size 1080x1920]
 // Le film doit exposer window.__HD = { THREE, S, people } (hd2d.js, render()). Pour chaque personnage visible, toutes les <step> s :
 //  - DEUX : deux personnes à moins de 0,35 m l'une de l'autre (corps l'un dans l'autre) ;
 //  - DANS : quelque chose du décor à moins de 0,14 m du centre du corps (rayons horizontaux à 0,4 et 0,9 m) : il rentre dans un meuble, un caddie, la caisse, un mur ;

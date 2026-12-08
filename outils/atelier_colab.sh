@@ -2,10 +2,10 @@
 # The agency's workshop on Google Colab: the PC is only a remote control (Kev, 2026-11-19). One machine (T4) holds Lemo, its instruments,
 # Earshot, whisper and the agency files at the same paths as on the PC (/root = ~), so the episode scripts run there unchanged.
 case "$1" in ''|-h|--help) cat <<'AIDE'
-usage : bash ~/agence-video/outils/atelier_colab.sh <commande> …     (le PC ne calcule rien : tout tourne sur la machine Google « atelier »)
+usage : bash ~/MyStudio/outils/atelier_colab.sh <commande> …     (le PC ne calcule rien : tout tourne sur la machine Google « atelier »)
 
   start                       (CPU=1 : machine sans carte graphique, à côté d'un rendu) allume la machine et installe tout (Lemo + instruments, Earshot + modèles, whisper, ffmpeg) : ~10 min, une fois par séance
-  envoie <chemin>…            envoie des dossiers ou fichiers de ~/agence-video (même chemin là-bas) ; sans les .mp4, sauf avec --mp4 en premier ;
+  envoie <chemin>…            envoie des dossiers ou fichiers de ~/MyStudio (même chemin là-bas) ; sans les .mp4, sauf avec --mp4 en premier ;
                               SANS='bruitages*.wav musique.wav' : sans ces fichiers (ceux que l'atelier refait)
   lance <dossier> "<cmd>"     lance une commande là-bas, depuis ce dossier de l'agence (chemins ~/… identiques au PC) ; journal affiché à la fin
   whisper <dossier 03-voix>…  contrôle whisper de chaque phrase (→ <dossier>/controle-colab.txt là-bas ; le rapatrier ensuite)
@@ -15,7 +15,7 @@ usage : bash ~/agence-video/outils/atelier_colab.sh <commande> …     (le PC ne
   stop                        éteint la machine (à la fin de la séance)
 
 exemple (son, miniatures et copies téléphone des extraits L006, sans rien calculer sur le PC) :
-  A=bash ~/agence-video/outils/atelier_colab.sh ; E=nan_serieux/fr/episodes/L006-black-friday
+  A=bash ~/MyStudio/outils/atelier_colab.sh ; E=nan_serieux/fr/episodes/L006-black-friday
   $A start ; $A envoie $E      (les outils, bruitages et styles sont déjà là-bas : start les télécharge de GitHub)
   $A envoie --mp4 $E/09-export/E1-muet.mp4      (inutile si rendu_colab.sh a rendu sur l'atelier : COLAB_SESSION=atelier)
   $A lance $E "RENDER=0 sh 09-export/extraits.sh" ; $A rapatrie $E/L006-Extraits
@@ -25,10 +25,10 @@ Google gratuit = une seule machine à carte graphique : l'atelier sert à tout, 
 Toujours lire le journal affiché avant de dire « fini » (PRODUCTION.md, « Le calcul lourd »).
 AIDE
 exit 0;; esac
-S=${COLAB_SESSION:-atelier}; C=$HOME/.local/bin/colab; R=$HOME/agence-video; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+S=${COLAB_SESSION:-atelier}; C=$HOME/.local/bin/colab; R=$HOME/MyStudio; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 . "$R/outils/colab_lib.sh"   # cx (short command, time limit + 3 tries) and cjob (long job detached there, followed through its log): nothing can hang any more
 x() { CX_T=${CX_T:-900} cx "$1"; }   # tar / untar of a whole episode can take minutes: 15 min limit
-rel() { local p; [ -e "$1" ] || { echo "ERREUR : $1 n'existe pas ici (chemin relatif depuis le mauvais dossier ? donner un chemin absolu)" >&2; exit 2; }; p=$(realpath -m "$1"); case "$p" in "$R"|"$R"/*) echo "${p#$HOME/}";; *) echo "ERREUR : $1 n'est pas dans ~/agence-video" >&2; exit 2;; esac; }
+rel() { local p; [ -e "$1" ] || { echo "ERREUR : $1 n'existe pas ici (chemin relatif depuis le mauvais dossier ? donner un chemin absolu)" >&2; exit 2; }; p=$(realpath -m "$1"); case "$p" in "$R"|"$R"/*) echo "${p#$HOME/}";; *) echo "ERREUR : $1 n'est pas dans ~/MyStudio" >&2; exit 2;; esac; }
 cmd=$1; shift
 case "$cmd" in
 start)
@@ -55,7 +55,7 @@ rm -rf .venv; mkdir -p .venv/bin && ln -sf "$(command -v python3)" .venv/bin/pyt
 .venv/bin/python -m earshot doctor --fetch 2>&1 | tail -1; .venv/bin/python -c 'import earshot' || { echo 'Earshot raté'; exit 1; }
 /root/lemo-opuscar/.venv/bin/python -c 'import numpy, scipy, soundfile' || { echo 'Lemo Python raté'; exit 1; }
 mkdir -p /root/.claude/skills; ln -sfn /root/earshot/skills/real-sound /root/.claude/skills/real-sound; ln -sfn /root/earshot/skills/earshot /root/.claude/skills/earshot
-mkdir -p /root/agence-video/nan_serieux; cd /root/agence-video   # the public engines straight from GitHub (seconds), at the same paths as on the PC (2026-11-20)
+mkdir -p /root/MyStudio/nan_serieux; cd /root/MyStudio   # the public engines straight from GitHub (seconds), at the same paths as on the PC (2026-11-20)
 rm -rf moteurs outils nan_serieux/sons nan_serieux/style-pixel nan_serieux/style-hd2d; git clone -q --depth 1 https://github.com/Nouhouayikevin/agence-video-moteurs moteurs || { echo 'moteurs : clone raté'; exit 1; }
 ln -s moteurs/outils outils; for d in sons style-pixel style-hd2d; do ln -s ../moteurs/$d nan_serieux/$d; done
 echo "atelier ok"
@@ -87,8 +87,8 @@ rapatrie)
     bad=$(cat "$T"/q$$.* | tar tz | grep -v "^$r\(/\|$\)" | head -1); [ -z "$bad" ] || { echo "ERREUR : le paquet de $r contient « $bad » (hors du dossier demandé), rien n'est déballé"; exit 1; }
     cat "$T"/q$$.* | tar xz -C "$HOME" && x "!rm -f /content/q$$.*" >/dev/null && echo "← $r" || { echo "ERREUR : déballage de $r"; exit 1; }
   done ;;
-moteurs) x "!cd /root/agence-video/moteurs && git pull -q --ff-only && git log --oneline -1" ;;   # after a change to the tools pushed to GitHub: the machine takes it in seconds
-etat) "$C" sessions 2>&1 | tail -3; x '!ls /root /root/agence-video 2>&1 | head; nvidia-smi --query-gpu=name,utilization.gpu,memory.used --format=csv' ;;
+moteurs) x "!cd /root/MyStudio/moteurs && git pull -q --ff-only && git log --oneline -1" ;;   # after a change to the tools pushed to GitHub: the machine takes it in seconds
+etat) "$C" sessions 2>&1 | tail -3; x '!ls /root /root/MyStudio 2>&1 | head; nvidia-smi --query-gpu=name,utilization.gpu,memory.used --format=csv' ;;
 stop) "$C" stop -s $S ;;
 *) echo "commande inconnue : $cmd (voir --help)"; exit 2 ;;
 esac

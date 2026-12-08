@@ -1,8 +1,8 @@
-# Charge les réglages de LA MACHINE où l'on tourne : ~/agence-video/machines/<hostname>.env
-# (Google Colab : /content existe, machines/colab.env). À sourcer : . ~/agence-video/outils/machine.sh
+# Charge les réglages de LA MACHINE où l'on tourne : ~/MyStudio/machines/<hostname>.env
+# (Google Colab : /content existe, machines/colab.env). À sourcer : . ~/MyStudio/outils/machine.sh
 # Une variable déjà définie dans l'environnement gagne toujours (ex. LEMO_ANGLE=egl sh build.sh).
 # Sans fichier pour cette machine : avertissement et défauts prudents, rien de propre à un autre PC.
-_m="$HOME/agence-video/machines"; _n=$(hostname); [ -d /content ] && _n=colab
+_m="$HOME/MyStudio/machines"; _n=$(hostname); [ -d /content ] && _n=colab
 if [ -f "$_m/$_n.env" ]; then
   while IFS='=' read -r _k _v; do
     case "$_k" in ''|\#*) continue ;; esac

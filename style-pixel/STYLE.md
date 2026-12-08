@@ -3,7 +3,7 @@
 Made from a blank page; techniques from 16-bit Pixel RPG (pixel-rpg) in Lemo-Opuscar.
 Default size: 1080×1920 (shorts). Long videos: 1920×1080, same pixel size.
 
-> House style of the French channel « Nan, sérieux ?! »: surprising true facts told as funny stories. An invisible narrator (the house voice) tells the story; the pixel world illustrates it. Channel rules live in `~/agence-video/nan_serieux/RENDU.md`; this file only holds the look.
+> House style of the French channel « Nan, sérieux ?! »: surprising true facts told as funny stories. An invisible narrator (the house voice) tells the story; the pixel world illustrates it. Channel rules live in `~/MyStudio/nan_serieux/RENDU.md`; this file only holds the look.
 
 ## 1. Essence, and what it is not
 - A **narrated true story** in a bright 16-bit pixel world: everything, text included, in an indexed framebuffer scaled ×6 nearest-neighbour (9:16 = 180×320 px; 16:9 = 320×180 px).

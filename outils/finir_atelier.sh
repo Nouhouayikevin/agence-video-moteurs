@@ -9,8 +9,8 @@
 case "$1" in -h|--help) sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "$0"; exit 0;; esac   # quick help: the header above, nothing run
 set -e
 [ -d "$1" ] && [ -n "$2" ] || { echo "usage: bash outils/finir_atelier.sh <episode folder> <LSOn|En>"; exit 2; }
-set -- "$(realpath "$1")" "$2"; cd "$HOME/agence-video"
-R=$(realpath --relative-to=. "$1"); x=$2; A="bash $HOME/agence-video/outils/atelier_colab.sh"
+set -- "$(realpath "$1")" "$2"; cd "$HOME/MyStudio"
+R=$(realpath --relative-to=. "$1"); x=$2; A="bash $HOME/MyStudio/outils/atelier_colab.sh"
 C=$(basename "$R"); C=${C%%-*}   # episode code: L006-black-friday -> L006
 l=$(echo "$R" | sed -n 's#.*nan_serieux/\([a-z]*\)/episodes/.*#\1#p')
 case $x in
@@ -24,10 +24,10 @@ esac
 [ -f "$muet" ] || { echo "ERREUR : $muet manque ici (rendu pas fait ?)"; exit 1; }
 $A envoie --mp4 "$muet" | grep -i erreur && exit 1
 f="$C-$x.mp4 $C-$x.srt $C-$x-miniature.jpg"
-out=$($A lance "$R" "for n in $need; do [ -e \$n ] || echo \"MANQUE là-bas : \$n\"; done; rm -f $f; $run 2>&1 | tail -25; sh ~/agence-video/outils/controle.sh $C-$x.mp4 | tail -1; tar cf ~/agence-video/fin-$l-$x.tar $f $tel && echo PAQUET-OK")
+out=$($A lance "$R" "for n in $need; do [ -e \$n ] || echo \"MANQUE là-bas : \$n\"; done; rm -f $f; $run 2>&1 | tail -25; sh ~/MyStudio/outils/controle.sh $C-$x.mp4 | tail -1; tar cf ~/MyStudio/fin-$l-$x.tar $f $tel && echo PAQUET-OK")
 echo "$out" | grep -q '^PAQUET-OK' || { echo "$out" | tail -30; echo "ERREUR : $l $x pas fini là-bas, rien n'est rangé"; exit 1; }
 echo "$out" | tail -3
 touch fin-$l-$x.tar   # rapatrie refuse un chemin absent ici (2026-11-22)
 $A rapatrie fin-$l-$x.tar | tail -1
-cd "$R" && rm -f $f && tar xf ~/agence-video/fin-$l-$x.tar $f $tel && rm ~/agence-video/fin-$l-$x.tar && mkdir -p $dest && mv $f $dest/
+cd "$R" && rm -f $f && tar xf ~/MyStudio/fin-$l-$x.tar $f $tel && rm ~/MyStudio/fin-$l-$x.tar && mkdir -p $dest && mv $f $dest/
 echo "$l $x : $(ffprobe -v error -show_entries format=duration -of csv=p=0 $dest/$C-$x.mp4) s, rangé dans $dest ($(date -r $dest/$C-$x.mp4 +%d-%H:%M))"

@@ -11,7 +11,7 @@ case "$1" in ''|-h|--help) sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "$0"; exit 0;
 set -e
 E=$(realpath "$1"); temps=$2; shift 2 || { echo "usage : bash outils/chaine.sh <épisode> fixes|rendu|finition|controles [vidéos…]"; exit 2; }
 [ -f "$E/04-decoupage/decoupage.json" ] || { echo "ERREUR : $E n'est pas un épisode découpé (04-decoupage/decoupage.json manque)"; exit 2; }
-G=$HOME/agence-video; O=$G/outils; export COLAB_SESSION=${COLAB_SESSION:-atelier}; A="bash $O/atelier_colab.sh"
+G=$HOME/MyStudio; O=$G/outils; export COLAB_SESSION=${COLAB_SESSION:-atelier}; A="bash $O/atelier_colab.sh"
 N=$(basename "$E"); C=${N%%-*}
 LSOS=$(cd "$E" && for l in LSO[0-9]; do [ -f "$l/05-rendu/build.sh" ] && printf "%s " "$l"; done 2>/dev/null; true)   # only the LSO whose film exists (2026-11-20: a script-only LSO broke « fixes »)
 EXTS=$(cd "$E" && python3 -c "import json;print(' '.join(json.load(open('05-rendu/film/ext.json'))))" 2>/dev/null || true)   # (2026-12-05) was swallowed by the comment above : no extract was ever seen
@@ -40,7 +40,7 @@ extraits() {   # ext.json made THERE (it mixes the hook sounds), brought back an
 case $temps in
 fixes)
   prepare; machine; extraits; $A envoie "$E/04-decoupage" "$E/05-rendu/film" $(for l in $LSOS; do echo "$E/$l/05-rendu/film"; done) | grep -i erreur || true   # 04-decoupage too: on a new machine the « already sent » mark lied and fixes.py found no découpage (2026-11-20)
-  log "images fixes de chaque plan : $V"; $A lance "$E" "python3 ~/agence-video/outils/fixes.py $V 2>&1 | tail -15" | tail -16
+  log "images fixes de chaque plan : $V"; $A lance "$E" "python3 ~/MyStudio/outils/fixes.py $V 2>&1 | tail -15" | tail -16
   mkdir -p "$E/07-revue-technique/planches-fixes"; $A rapatrie "$E/07-revue-technique/planches-fixes" | tail -1
   log "À RELIRE : $E/07-revue-technique/planches-fixes/ (une planche par 6 plans). Corriger, puis refaire « fixes » sur les vidéos touchées." ;;
 rendu)
@@ -69,12 +69,12 @@ controles)
   esac; [ -f "$E/$m" ] || { echo "ERREUR : $m manque (finition pas faite ?)"; continue; }
   $A envoie --mp4 "$E/$m" | grep -i erreur || true
   case $x in long) f=05-rendu/film; q='';; E*) f=05-rendu/film; q="--q 'v=1&ext=$x'";; LSO*) f=$x/05-rendu/film; q="--q 'v=1&ext=$x' --size 1080x1920";; esac
-  log "contrôles $x"; $A lance "$E" "mkdir -p $R/son $R/bandes; python3 ~/agence-video/outils/bandes.py $m $d $R/bandes/$x >/dev/null; cd ~/lemo-opuscar; F=~/agence-video/${E#$HOME/agence-video/}; \
-    { echo '== sous-titres'; node ~/agence-video/outils/soustitres.mjs \$F/$f --croise ${q/--size 1080x1920/} 2>&1 | grep -v 'waiting\|console errors\|debug:\|note\]'; echo '== physique'; [ $x = ${x#E} ] && node ~/agence-video/outils/physique.mjs \$F/$f --step 1 $q 2>&1 | grep -v 'waiting\|console errors\|debug:\|note\]'; \
+  log "contrôles $x"; $A lance "$E" "mkdir -p $R/son $R/bandes; python3 ~/MyStudio/outils/bandes.py $m $d $R/bandes/$x >/dev/null; cd ~/lemo-opuscar; F=~/MyStudio/${E#$HOME/MyStudio/}; \
+    { echo '== sous-titres'; node ~/MyStudio/outils/soustitres.mjs \$F/$f --croise ${q/--size 1080x1920/} 2>&1 | grep -v 'waiting\|console errors\|debug:\|note\]'; echo '== physique'; [ $x = ${x#E} ] && node ~/MyStudio/outils/physique.mjs \$F/$f --step 1 $q 2>&1 | grep -v 'waiting\|console errors\|debug:\|note\]'; \
       echo '== écoute'; ffmpeg -nostdin -v error -y -i \$F/$m -vn -c:a copy /tmp/$x.m4a; ~/earshot/.venv/bin/python -m earshot timeline /tmp/$x.m4a --detail low 2>&1 | grep -E 'Loudness|NO HIT|CHECK' | head -20; } > \$F/$R/controles-$x.txt 2>&1; tail -4 \$F/$R/controles-$x.txt" | tail -5
   $A rapatrie "$E/$R/bandes/$x" "$E/$R/controles-$x.txt" | tail -1
   done
-  [[ " $V " == *" long "* ]] && { log "synchro de la longue"; SANS= $A envoie "$E/04-decoupage/voix-montage.wav" | grep -i erreur || true; $A lance "$E" "~/lemo-opuscar/.venv/bin/python ~/agence-video/outils/synchro.py $C/$N.mp4 2>&1 | tail -3" | tail -4; }
+  [[ " $V " == *" long "* ]] && { log "synchro de la longue"; SANS= $A envoie "$E/04-decoupage/voix-montage.wav" | grep -i erreur || true; $A lance "$E" "~/lemo-opuscar/.venv/bin/python ~/MyStudio/outils/synchro.py $C/$N.mp4 2>&1 | tail -3" | tail -4; }
   log "À RELIRE : $E/$R/bandes/ (plan par plan) et $E/$R/controles-*.txt ; puis cocher la checklist" ;;
 *) echo "temps inconnu : $temps (fixes|rendu|finition|controles)"; exit 2 ;;
 esac

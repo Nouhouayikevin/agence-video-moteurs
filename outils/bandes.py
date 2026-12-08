@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bandes à 0,2 s (PRODUCTION étape 7, checklist « IMAGE ») : une image par plan, 5 images par seconde côte à côte, et la liste des sauts.
 
-Usage :  python3 ~/agence-video/outils/bandes.py <vidéo.mp4> <decoupage.json | -> <dossier de sortie>
+Usage :  python3 ~/MyStudio/outils/bandes.py <vidéo.mp4> <decoupage.json | -> <dossier de sortie>
   avec un découpage : une image par plan (16:9 : 6 colonnes de 320 px ; 9:16 : 8 colonnes de 200 px) ;
   avec « - » (extraits, sans découpage à eux) : une image par tranche de 10 s (10 colonnes de 160 px).
   sauts.txt (2026-12-05) : chaque changement brusque d'image (score de scène ffmpeg > 0,3). Avec un découpage, ceux qui tombent à une coupe

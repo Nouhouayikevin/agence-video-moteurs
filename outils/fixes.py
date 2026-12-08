@@ -1,6 +1,6 @@
 """Une image fixe au milieu de CHAQUE plan (longue, extraits, LSO), avant le rendu unique (PRODUCTION.md, « Une vidéo = un seul rendu final »).
 À lancer SUR LA MACHINE GOOGLE depuis le dossier de l'épisode (outils/chaine.sh le fait) :
-    python3 ~/agence-video/outils/fixes.py [long E1 … LSO4]      → 07-revue-technique/planches-fixes/<vidéo>-NN.jpg (planches de 6 images légendées) ; avec `long` : aussi `miniature-comparaison.jpg` (notre miniature + celles de 00-sujet/miniatures-ref/) ; accroches des extraits et LSO à 0 / 0,5 / 1,2 / 3 s
+    python3 ~/MyStudio/outils/fixes.py [long E1 … LSO4]      → 07-revue-technique/planches-fixes/<vidéo>-NN.jpg (planches de 6 images légendées) ; avec `long` : aussi `miniature-comparaison.jpg` (notre miniature + celles de 00-sujet/miniatures-ref/) ; accroches des extraits et LSO à 0 / 0,5 / 1,2 / 3 s
 Les extraits ont besoin de 05-rendu/film/ext.json à jour (09-export/extraits.py), les LSO de LSOn/05-rendu/build.sh prepa.
 """
 if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run

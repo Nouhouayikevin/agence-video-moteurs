@@ -1,5 +1,5 @@
 // Capture d'une page web publique en image (un article, une page de notes), pour les vrais documents d'un film (MEMOIRE règles 41-42).
-// node ~/agence-video/outils/capture.mjs <lien https> <sortie.png> [--size 1600x1000] [--sel 'css de l'élément à garder'] [--attente 4000]
+// node ~/MyStudio/outils/capture.mjs <lien https> <sortie.png> [--size 1600x1000] [--sel 'css de l'élément à garder'] [--attente 4000]
 // Sur la machine Google (Chrome de Lemo). Sans compte connecté ; une page qui exige une connexion ou un robot-test échoue : prendre une autre source.
 if (process.argv.includes('--help')) { console.log((await import('fs')).readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l, i, a) => a.slice(0, i + 1).every(x => x.startsWith('//'))).map(l => l.slice(3)).join('\n')); process.exit(0); }
 const home = (await import('os')).homedir();

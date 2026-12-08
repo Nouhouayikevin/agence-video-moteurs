@@ -1,4 +1,4 @@
-// Textes pixel cachés par les sous-titres (Kev, 2026-11-09 ; nan_serieux/RENDU.md §4) : node ~/agence-video/outils/soustitres.mjs <dossier film> [--step 0.25] [--croise] [--q 'v=1&ext=E1']
+// Textes pixel cachés par les sous-titres (Kev, 2026-11-09 ; nan_serieux/RENDU.md §4) : node ~/MyStudio/outils/soustitres.mjs <dossier film> [--step 0.25] [--croise] [--q 'v=1&ext=E1']
 // Le film doit exposer window.SUBTX(t) → { tx: [{s, x0, y0, x1, y1}], sub: {x0, y0, x1, y1, s} | null } en pixels du dessin (320×180) : voir main.js de L003.
 // Liste chaque texte dont la boîte touche celle du sous-titre (marge de 2 pixels), regroupé par texte, avec ses temps.
 if (process.argv.includes('--help')) { console.log((await import('fs')).readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l, i, a) => a.slice(0, i + 1).every(x => x.startsWith('//'))).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }   // quick help: the header, nothing run

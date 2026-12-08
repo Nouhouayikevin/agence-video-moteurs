@@ -17,7 +17,7 @@ if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise Sy
 import os, re, shutil, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machine.charge()   # LIVRABLES (machines/<hostname>.env)
-import duree   # the lengths of each format, per channel (~/agence-video/<channel>/formats.toml)
+import duree   # the lengths of each format, per channel (~/MyStudio/<channel>/formats.toml)
 
 PLATFORMS = ('tiktok', 'instagram', 'youtube')
 

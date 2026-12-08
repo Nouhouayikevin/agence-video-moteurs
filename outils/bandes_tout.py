@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """bandes_tout.py : les bandes à 0,2 s et la liste des sauts de TOUTES les vidéos d'un épisode (longue, extraits, LSO), sur cette machine.
-    python3 ~/agence-video/outils/bandes_tout.py <épisode> [<épisode EN> …] [long E1 … LSO2]
+    python3 ~/MyStudio/outils/bandes_tout.py <épisode> [<épisode EN> …] [long E1 … LSO2]
 Sortie : <épisode>/07-revue-technique/bandes/<vidéo>/ (une bande par plan + sauts.txt), comme `outils/chaine.sh … controles` sur Google.
 Les vidéos se cherchent dans l'épisode, puis dans le dossier de livrables de la machine (LIVRABLES, outils/livrer.py).
 Les extraits ont leur propre découpage, refait depuis 05-rendu/film/ext.json : l'accroche, puis chaque plan du film coupé et décalé.

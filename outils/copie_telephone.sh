@@ -5,7 +5,7 @@
 case "$1" in ''|-h|--help) sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "$0"; exit 0;; esac
 set -u
 in=$(realpath "$1"); out=$(realpath -m "${2:-${1%.mp4}-leger.mp4}"); C=$HOME/.local/bin/colab; S=leger$$; T=$(mktemp -d)
-. "$HOME/agence-video/outils/colab_lib.sh"
+. "$HOME/MyStudio/outils/colab_lib.sh"
 timeout 180 "$C" new -s $S 2>&1 | grep -q READY || { echo "ERREUR : pas de machine Google"; exit 1; }
 trap 'timeout 60 "$C" stop -s $S >/dev/null 2>&1; rm -rf "$T"' EXIT
 split -b 40M "$in" $T/p.   # uploads over ~40 MB are refused (400)
