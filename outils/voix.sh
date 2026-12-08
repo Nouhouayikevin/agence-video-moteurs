@@ -44,7 +44,7 @@ gen() {
 }
 
 controle() {
-  A=${1:-tout}; B=${2:-$A}; local W=${WHISPER:-$HOME/whisper.cpp} T; T=$(mktemp -d); trap 'rm -rf "$T"' RETURN
+  A=${1:-tout}; B=${2:-$A}; local W=${WHISPER:-$HOME/whisper.cpp} T; T=$(mktemp -d); trap 'rm -rf "${T:-}"; trap - RETURN' RETURN   # once: a RETURN trap left set fires on every later function return (T unbound under set -u)
   [ -x "$W/build/bin/whisper-cli" ] || { echo "ERREUR : whisper.cpp absent ($W/build/bin/whisper-cli)"; exit 1; }
   touch controle.txt; : > "$T/new"
   for f in phrases/*.wav; do
