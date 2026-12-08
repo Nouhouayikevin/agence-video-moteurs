@@ -5,6 +5,7 @@ Writes  LSOn/04-decoupage/decoupage.json + decoupage.md (the table), LSOn/05-ren
 A marker is (sentence, word): word 0 = sentence start, an int = the k-th word, a text = the first word that contains it (accents/case ignored);
 its time is estimated inside the sentence by its share of letters (no whisper words for the shorts). A text not found stops the script.
 """
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import json, re, sys, unicodedata, importlib.util, os
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import episode
 _e = episode.trouve(); assert _e['LSO'] == '1', f"{_e['EP']} n'est pas un LSO"

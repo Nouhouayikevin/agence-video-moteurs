@@ -5,6 +5,7 @@ Sortie : <épisode>/07-revue-technique/bandes/<vidéo>/ (une bande par plan + sa
 Les vidéos se cherchent dans l'épisode, puis dans le dossier de livrables de la machine (LIVRABLES, outils/livrer.py).
 Les extraits ont leur propre découpage, refait depuis 05-rendu/film/ext.json : l'accroche, puis chaque plan du film coupé et décalé.
 """
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pathlib import Path

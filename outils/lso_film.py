@@ -4,6 +4,7 @@ Episode-specific edits of hd2d.js (long-film-only props hidden in 9:16): <episod
 Copies the engine files (never decoupage.json / subs.json / ext.json, written by lso_decoupage.py and build.sh), inserts LSOn/05-rendu/plans3d.js
 (the short's 3D shots, SH['1']…) into hd2d.js before render(), and writes main.js from lso_main.js (the episode's own if present, else outils/lso_main.js) + LSOn/05-rendu/textes.js.
 """
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import json, os, shutil, sys
 O = os.path.dirname(os.path.realpath(__file__)); sys.path.insert(0, O); import episode
 E = episode.trouve(); assert E['LSO'] == '1', f"{E['EP']} n'est pas un LSO"

@@ -4,6 +4,7 @@ Transcrit chaque /content/voix/out/NNN.wav (faster-whisper large-v3-turbo, carte
 au même format que 03-voix/controle.sh : « NNN | langue (p = …) | entendu | attendu ».
 Avec un ou plusieurs dossiers 03-voix/ en argument (atelier_colab.sh) : transcrit leurs phrases/NNN.wav, écrit <dossier>/controle-colab.txt.
 """
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import ctypes, glob, os, sys
 from math import gcd
 import nvidia.cublas, nvidia.cudnn   # faster-whisper (ctranslate2) wants CUDA 12 libs; Colab ships newer: pip nvidia-cublas-cu12 nvidia-cudnn-cu12, loaded by hand

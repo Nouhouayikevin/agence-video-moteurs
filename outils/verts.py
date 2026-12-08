@@ -2,6 +2,7 @@
 (3D shots re-framed, pixel shots zoomed): this finds the pure-green box every 1/3 s (on the picture itself), maps the extract time to the film time
 (05-rendu/film/ext.json: hook scenes, then segs) and takes the real clip the long film shows there (05-rendu/reels.json) → 09-export/X-reels.json
 for outils/incruste.py. Run from the episode folder with the Lemo venv:  ~/lemo-opuscar/.venv/bin/python ~/MyStudio/outils/verts.py E1   (called by outils/extraits.sh)"""
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import json, os, subprocess, sys, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import episode; os.chdir(episode.trouve()['EP'])
 assert len(sys.argv) == 2, 'usage : verts.py E1'

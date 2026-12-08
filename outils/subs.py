@@ -1,6 +1,8 @@
 # Étape 5 (outil commun, longue FR/EN ; lancé par build_long.sh) — sous-titres : mots du script validé (02-script/voix-off.md, orthographe exacte, chiffres en chiffres) + temps de whisper (03-voix/mots.json) → film/subs.json
 # Les deux listes ne font pas la même longueur (whisper écrit « 5,00$ » pour « 5 000 dollars ») : on les aligne mot à mot (difflib),
 # et les mots du script sans équivalent prennent un temps réparti entre leurs voisins.
+import sys
+if __name__ == '__main__' and {'-h', '--help'} & set(sys.argv[1:]): print(''.join(l[2:] for l in open(__file__) if l.startswith('# '))); raise SystemExit   # quick help: the header comments, nothing run
 import json, re, difflib
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import episode; E = episode.trouve(); os.chdir(E['EP'])   # common tool: the episode comes from the folder
 t = [s for s in json.load(open('03-voix/mots.json'))['transcription'] if s['text'].strip() and re.search(r'\w', s['text'])]

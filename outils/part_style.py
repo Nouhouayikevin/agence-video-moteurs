@@ -8,6 +8,7 @@ Lecture : 05-rendu/edl.json (feuille de montage, F002 et suivants) : plan voxel 
 vrai posé DANS notre décor (B : écran d'un décor voxel ; S : la chambre pixel autour d'une vraie caméra) = moitié-moitié. Sans edl.json :
 05-rendu/reels.json (couches de vrai : plein cadre = vrai, plus petit = moitié). Sans les deux : tout est à nous.
 """
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import duree
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Étape 9, outil commun (longue FR/EN) : vidéo 16:9 finale, sous-titres .srt et miniature, copiés à la racine de l'épisode.
+# Étape 9, outil commun (longue FR/EN) : vidéo 16:9 finale, sous-titres .srt et 2 ou 3 miniatures (?thumb=1, 2, 3 du film), copiés à la racine de l'épisode.
 #   bash ~/MyStudio/outils/export_long.sh     (depuis le dossier de l'épisode, après build_long.sh et mux.sh)
 set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,3p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
@@ -21,9 +21,16 @@ for i, c in enumerate(C):
 open(f'09-export/{sys.argv[1]}.srt', 'w').write('\n'.join(out))
 print(len(C), 'sous-titres')
 PY
-rm -f 09-export/miniature_*.jpg
-(cd "$HOME/lemo-opuscar" && LEMO_ANGLE=${LEMO_ANGLE:-vulkan} node core/render/still.mjs "$EP/05-rendu/film" 0 --q thumb=1 --size 1920x1080 --prefix miniature_ --out "$EP/09-export" >/dev/null)
-mv 09-export/miniature_*.jpg 09-export/$CODE-miniature.jpg
+# 2 or 3 thumbnails for YouTube's « Test et comparaison » (Kev, 2026-12-08): main.js draws variant n for ?thumb=n (1 = the favourite)
+rm -f 09-export/miniature_*.jpg 09-export/$CODE-miniature*.jpg $CODE-miniature*.jpg
+M=()
+for n in 1 2 3; do
+  (cd "$HOME/lemo-opuscar" && LEMO_ANGLE=${LEMO_ANGLE:-vulkan} node core/render/still.mjs "$EP/05-rendu/film" 0 --q thumb=$n --size 1920x1080 --prefix miniature_ --out "$EP/09-export" >/dev/null)
+  f=09-export/$CODE-miniature$([ $n = 1 ] || echo -$n).jpg; mv 09-export/miniature_*.jpg "$f"
+  for g in "${M[@]}"; do cmp -s "$f" "$g" && { rm "$f"; f=; break; }; done   # same image as an earlier one: main.js has no variant n
+  [ -n "$f" ] && M+=("$f")
+done
+[ ${#M[@]} -ge 2 ] || echo "ATTENTION : une seule miniature ; longue et film en demandent 2 ou 3 (thumb=2, thumb=3 dans main.js, PRODUCTION.md étape 9)"
 cp 06-son/$CODE-v1.mp4 $SLUG.mp4
-cp 09-export/$SLUG.srt 09-export/$CODE-miniature.jpg .
-ls -la $SLUG.mp4 $SLUG.srt $CODE-miniature.jpg
+cp 09-export/$SLUG.srt "${M[@]}" .
+ls -la $SLUG.mp4 $SLUG.srt $CODE-miniature*.jpg

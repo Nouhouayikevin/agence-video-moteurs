@@ -1,6 +1,8 @@
 # Étape 4 (outil commun, longue FR/EN) : la voix (déjà avec ses respirations) + les pauses de mise en scène du découpage → 04-decoupage/voix-montage.wav.
 # Chaque pause tombe dans une respiration (avant une phrase) ; elle est remplie du même fond très léger que la voix (jamais un silence absolu).
 # Lancer depuis le dossier de l'épisode, après caler.py :  ~/lemo-opuscar/.venv/bin/python ~/MyStudio/outils/voix_montage.py
+import sys
+if __name__ == '__main__' and {'-h', '--help'} & set(sys.argv[1:]): print(''.join(l[2:] for l in open(__file__) if l.startswith('# '))); raise SystemExit   # quick help: the header comments, nothing run
 import json, numpy as np, soundfile as sf
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import episode; E = episode.trouve(); os.chdir(E['EP'])   # common tool: the episode comes from the folder
 for f in ('04-decoupage/decoupage.json', f"03-voix/{E['CODE']}-voix.wav"): assert os.path.isfile(f), f'{f} absent (voix_assembler.py, puis caler.py, d\'abord)'

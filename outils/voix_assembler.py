@@ -4,6 +4,7 @@ Settings = the ones Kev validated on L004 (voix/VOIX.md). Run from the video's f
     ~/lemo-opuscar/.venv/bin/python ~/MyStudio/outils/voix_assembler.py [first last] [out.wav]      (default: all → 03-voix/<CODE>-voix.wav)
 Writes the start of each sentence in the assembled voice to <out>.json (used by the découpage).
 """
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import glob, json, numpy as np, soundfile as sf
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import episode; E = episode.trouve(); os.chdir(E['EP'])   # common tool: the episode comes from the folder
 SR = 48000

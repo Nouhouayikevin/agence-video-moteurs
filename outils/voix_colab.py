@@ -3,6 +3,7 @@
 Lit /content/voix/ref.wav + ref.txt (l'échantillon de nan_serieux/voix/, VOIX.md), puis chaque /content/voix/phrases/NNN.txt
 (avec sa graine dans seeds.txt, 42 par défaut) et écrit /content/voix/out/NNN.wav. Réglages de la maison : VoxCPM2, guidance 2.8 (VOIX.md).
 """
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import glob, os, re, sys
 import soundfile as sf, torch
 from voxcpm import VoxCPM

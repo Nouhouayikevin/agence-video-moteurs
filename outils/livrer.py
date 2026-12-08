@@ -13,7 +13,7 @@ Where the machine sets LIVRABLES (machines/<hostname>.env, e.g. the Windows Vide
 there too, as $LIVRABLES/<channel>/<language>/<episode>/<code>-Extraits/E1/… : the .mp4 are MOVED (not in Git, Kev posts from there then deletes the
 folder), the .srt, thumbnails and texts are COPIED (Git keeps them). The check then finds the videos there.
 """
-if __name__ == '__main__' and __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
+if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import os, re, shutil, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machine.charge()   # LIVRABLES (machines/<hostname>.env)
@@ -122,6 +122,8 @@ def check(ep, code):
         else:
             need(mp4[0].with_suffix('.srt'), 'sous-titres .srt')
         need(d / f'{stem}-miniature.jpg', 'miniature')
+        if d.name == code and code[0] in 'LF' and int(code[1:]) >= {'L': 8, 'F': 3}[code[0]]:   # 2 or 3 thumbnails for YouTube's test (Kev, 2026-12-08); finished episodes keep one
+            need(d / f'{stem}-miniature-2.jpg', '2e miniature (test YouTube, PRODUCTION.md étape 9)')
         need(d / f'{stem}-textes.md', 'fichier de textes')
     n_ext, n_lso = (8, 2) if code.startswith('F') else (6, 4) if code.startswith('L') and int(code[1:]) >= 4 else (2, 0)   # film: plan 8-2-2 (Kev, 2026-11-20)   # plan 6-4-4 from L004 (Kev, 2026-11-10); L001-L003 keep their 2 extracts, no LSO
     if code[0] in 'LF' and len(ext) < n_ext:
@@ -145,7 +147,19 @@ def check(ep, code):
     return missing
 
 
+def fini(etat):
+    """True when an « Étape en cours » line says the episode is finished, whatever its markup (**terminé**, TERMINÉ, FINI, « FR terminé ») : on 2026-12-08 a bold « **terminé** » slipped past the old test and a finished episode was re-arranged."""
+    return any(re.search(r'termin[ée]|\bfini\b', l, re.I) for l in etat.splitlines() if re.search(r'étape en cours|^épisode termin', l, re.I))
+
+
+def _test():
+    assert fini('Étape en cours : **terminé** (FR et EN)') and fini('Étape en cours : **TERMINÉ (film)**') and fini('**Étape en cours : FINI (OK)')
+    assert fini('Étape en cours : FR terminé (OK) ; EN terminé') and fini('Épisode terminé : OK final') and not fini('Étape en cours : 3 Voix 🔒\n| 9 | terminé |')
+    print('livrer.py : test OK')
+
+
 def main():
+    if '--test' in sys.argv: return _test()
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if len(args) != 1:
         sys.exit(__doc__)
@@ -155,7 +169,7 @@ def main():
         sys.exit(f'{ep.name} : le dossier doit commencer par L001, F001 ou S001')
     etat = ep / 'ETAT.md'
     if '--verifier' not in sys.argv:
-        if etat.exists() and re.search(r'Étape en cours\s*:\s*terminé', etat.read_text(encoding='utf-8')):
+        if etat.exists() and fini(etat.read_text(encoding='utf-8')):
             sys.exit(f'{ep.name} est terminé : on ne le range pas (règle de Kev du 2026-11-08).')
         arrange(ep, code)
         w = send(ep, code)
