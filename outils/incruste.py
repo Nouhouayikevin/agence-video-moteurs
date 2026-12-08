@@ -70,7 +70,9 @@ def main(a):
             # under the green on the frame between two tracked layers (L007 plan 9: a black screen 3 times a second, 2026-12-06)
             # and 2 frames before / after its window (2026-12-06: the first frame of each real clip was still black, the green keyed over nothing);
             # safe: the film is keyed ON TOP, a layer only shows through the green of its own screen
-            P = 2 / 24; inp += (['-loop', '1', '-t', f"{c['d'] + 2 * P + 2 / 24:.3f}"] if img else ['-ss', f"{max(0, c['in'] - P):.3f}", '-t', f"{c['d'] + 2 * P + 2 / 24:.3f}"]) + ['-i', src]
+            P = 2 / 24; gif = src.lower().endswith('.gif')   # a GIF is shorter than its shot (L008: 3.7 s on an 8 s screen went black): it loops, its start wrapped into its length
+            ss = (c['in'] % dur(src)) if gif else c['in']
+            inp += (['-loop', '1', '-t', f"{c['d'] + 2 * P + 2 / 24:.3f}"] if img else (['-stream_loop', '-1'] if gif else []) + ['-ss', f"{max(0, ss - P):.3f}", '-t', f"{c['d'] + 2 * P + 2 / 24:.3f}"]) + ['-i', src]
             x, y, w0, h0 = c['rect']; m = round(.06 * max(w0, h0)); x, y, w, h = x - m, y - m, w0 + 2 * m, h0 + 2 * m   # rect + 6 % margin: a fast camera moved the green past the rect (EN plan 84) ; safe, the film is keyed on top
             cr = ''
             if c.get('crop'):   # the crop grows by the same margin (inside the source): the chosen framing lands exactly in the green, its edges are no longer eaten (L007 revue V2: the Reddit post, the articles cut on both sides)
