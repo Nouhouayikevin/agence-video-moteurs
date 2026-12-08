@@ -7,7 +7,9 @@ Mesure exacte sur le signal (corrélation), en deux temps, toutes les 30 s :
 Usage, depuis le dossier de l'épisode :  ~/lemo-opuscar/.venv/bin/python ~/MyStudio/outils/synchro.py 06-son/L003-v1.mp4
 """
 if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
-import os, json, subprocess, sys, numpy as np, soundfile as sf
+import os, json, subprocess, sys
+try: import numpy as np, soundfile as sf
+except ImportError: sys.exit('ERREUR : numpy/soundfile absents : lancer avec ~/lemo-opuscar/.venv/bin/python (pas python3)')
 from scipy.signal import correlate
 SR = 48000
 def mono(x): return x.mean(1) if x.ndim > 1 else x

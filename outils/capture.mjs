@@ -12,6 +12,11 @@ const browser = await chromium.launch({ executablePath: EXE, args: ARGS });
 const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: 'en-US' });
 await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
 await page.waitForTimeout(Number(arg('--attente', '4000')));
+// refuse an error page instead of saving it as a real article (L007: a « 403 » capture went on screen as a source, 2026-12-07)
+const bad = /\b(403|404|429|Access denied|Forbidden|Just a moment|Attention Required|Are you a robot|Verify you are human|Page not found)\b/i;
+const resp = await page.waitForLoadState('domcontentloaded').then(() => page.evaluate(() => [document.title, document.body ? document.body.innerText.slice(0, 600) : '']));
+const status = (await page.request.head(url).catch(() => null))?.status?.() ?? 0;
+if (status >= 400 || bad.test(resp[0]) || (resp[1].length < 600 && bad.test(resp[1]))) { console.error(`ERREUR : page d'erreur ou de blocage (statut ${status}, titre « ${resp[0]} ») : rien n'est enregistré ; prendre une autre source ou le navigateur intégré`); await browser.close(); process.exit(1); }
 for (const t of ['Reject all', 'Reject', 'Tout refuser', 'Refuser', 'Decline', 'Only necessary']) { const b = page.getByRole('button', { name: t }); if (await b.count()) { await b.first().click().catch(() => {}); break; } }   // cookies : the most private choice
 const sel = arg('--sel', null);
 if (sel) await page.locator(sel).first().screenshot({ path: out }); else await page.screenshot({ path: out });
