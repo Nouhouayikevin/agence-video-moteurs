@@ -13,7 +13,7 @@ Where the machine sets LIVRABLES (machines/<hostname>.env, e.g. the Windows Vide
 there too, as $LIVRABLES/<channel>/<language>/<episode>/<code>-Extraits/E1/… : the .mp4 are MOVED (not in Git, Kev posts from there then deletes the
 folder), the .srt, thumbnails and texts are COPIED (Git keeps them). The check then finds the videos there.
 """
-if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
+if __name__ == '__main__' and __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import os, re, shutil, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machine.charge()   # LIVRABLES (machines/<hostname>.env)

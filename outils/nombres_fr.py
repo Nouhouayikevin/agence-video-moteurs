@@ -1,5 +1,5 @@
 """French number words and spoken form of a script line (voice step 3): 12 262 → douze-mille-deux-cent-soixante-deux, 0,2 % → zéro virgule deux pour cent."""
-if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
+if __name__ == '__main__' and __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import re
 U = 'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize'.split()
 T = {2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante', 8: 'quatre-vingt'}

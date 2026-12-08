@@ -1,0 +1,100 @@
+#!/bin/bash
+# Étape 3, commune à toutes les vidéos (longue, LSO, short ; FR ou EN) : la voix d'un coup, puis le tri automatique des phrases à réécouter.
+# Studio 2.0 (Kev, 2026-12-08) : plus d'essai partiel ; on génère TOUT, whisper relit tout, Kev n'écoute que les phrases signalées.
+#
+# Usage, depuis le dossier de la vidéo (l'épisode ou LSOn) :
+#   bash ~/MyStudio/outils/voix.sh            gen + contrôle + tri (= tout)
+#   bash ~/MyStudio/outils/voix.sh gen [a b | x]     seulement générer (toutes ; a..b ; x = les accroches x1–x6) ; une phrase déjà faite n'est pas refaite
+#   bash ~/MyStudio/outils/voix.sh controle [a b | x] whisper sur ces phrases → 03-voix/controle.txt (les autres lignes gardées), puis le tri
+#   bash ~/MyStudio/outils/voix.sh refaire 012 087   efface ces phrases et les régénère avec la graine suivante (seeds.txt), puis les recontrôle
+# Entrées : 03-voix/phrases/NNN.txt (faites par phrases.py ou outils/phrases_court.py), 03-voix/seeds.txt facultatif (« 007 43 »).
+# Sortie du tri : 03-voix/A-REECOUTER.txt (numéro, raison, entendu, attendu) ; vide = rien à réécouter.
+# Réglages : FR guidance_scale 2.8 (Kev, 2026-11-10) ; EN réglage par défaut du moteur ; profils VOIX_PROFIL_FR/EN de machines/<hostname>.env.
+set -euo pipefail
+[ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
+O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+. "$O/machine.sh"
+eval "$(python3 -I "$O/episode.py")"
+V="$EP/03-voix"; [ -d "$V/phrases" ] || { echo "ERREUR : $V/phrases absent (faire d'abord les phrases)"; exit 1; }
+ls "$V"/phrases/*.txt >/dev/null 2>&1 || { echo "ERREUR : aucune phrase .txt dans $V/phrases"; exit 1; }
+cd "$V"
+if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR absent de machines/$(hostname).env}; EXTRA=(-F guidance_scale=2.8)
+else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(); fi
+URL=${VOIX_URL:-http://127.0.0.1:3900}
+
+garde() {   # A=tout : toutes ; A=x : les accroches ; sinon les numéros A..B
+  [ "$A" = tout ] && return 0
+  case "$1" in x*) [ "$A" = x ] ;; *) [ "$A" = x ] && return 1; local k=$((10#$1)); [ "$k" -ge "$A" ] && [ "$k" -le "$B" ] ;; esac; }
+
+gen() {
+  A=${1:-tout}; B=${2:-$A}
+  curl -s -m 5 -o /dev/null "$URL" || { echo "ERREUR : VoiceStudio ne répond pas sur $URL (le lancer sous Windows, fermer les jeux : ~5 Go de carte)"; exit 1; }
+  local n out seed fait=0
+  for f in phrases/*.txt; do
+    n=$(basename "$f" .txt); garde "$n" || continue
+    out="phrases/$n.wav"; [ -s "$out" ] && continue
+    seed=$(awk -v n="$n" '$1 == n {print $2}' seeds.txt 2>/dev/null); seed=${seed:-42}
+    echo "$(date +%H:%M) $CODE $n (graine $seed)"
+    local code; code=$(curl -s -m 600 -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
+      -F profile_id=$PROFIL -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
+    if [ "$code" = 200 ] && file "$out.part" | grep -q WAVE; then mv "$out.part" "$out"; fait=$((fait + 1))
+    else echo "ERREUR $n (http $code) : phrase sautée, relancer « voix.sh gen » la refera"; rm -f "$out.part"; fi
+  done
+  echo "$(date +%H:%M) $CODE : $fait phrase(s) générée(s)"
+}
+
+controle() {
+  A=${1:-tout}; B=${2:-$A}; local W=${WHISPER:-$HOME/whisper.cpp} T; T=$(mktemp -d); trap 'rm -rf "$T"' RETURN
+  [ -x "$W/build/bin/whisper-cli" ] || { echo "ERREUR : whisper.cpp absent ($W/build/bin/whisper-cli)"; exit 1; }
+  touch controle.txt; : > "$T/new"
+  for f in phrases/*.wav; do
+    n=$(basename "$f" .wav); garde "$n" || continue
+    ffmpeg -nostdin -loglevel error -y -i "$f" -ar 16000 -ac 1 "$T/a.wav"
+    out=$("$W/build/bin/whisper-cli" -m "$W/models/ggml-large-v3-turbo-q5_0.bin" -t "$(nproc)" -l auto -nt -f "$T/a.wav" 2>"$T/err" | tr '\n' ' ')
+    lang=$(grep -o "auto-detected language: [a-z]* (p = [0-9.]*)" "$T/err" | sed 's/auto-detected language: //' || true)
+    echo "$n | ${lang:-?} | $out | $(tr '\n' ' ' < phrases/$n.txt)" | tee -a "$T/new" | cut -c1-160
+  done
+  # les lignes refaites remplacent les anciennes, les autres restent (un « refaire » ne perd pas le contrôle du reste)
+  { awk -F' [|] ' 'NR == FNR {nv[$1] = 1; next} !($1 in nv)' "$T/new" controle.txt; cat "$T/new"; } | sort > "$T/tout" && mv "$T/tout" controle.txt
+  tri
+}
+
+tri() {   # la liste pour Kev : mauvaise langue, langue < 95 %, ou texte entendu trop loin du texte envoyé (whisper écrit les nombres en chiffres : on compare sans eux)
+  python3 -I - "$LANGUE" <<'PY'
+import difflib, re, sys, unicodedata
+L = sys.argv[1]; out = []
+norm = lambda s: re.sub(r'[^a-z]', '', unicodedata.normalize('NFD', re.sub(r'\[[^]]*\]', '', s.lower())).encode('ascii', 'ignore').decode())
+for line in open('controle.txt'):
+    p = [x.strip() for x in line.split(' | ', 3)]
+    if len(p) < 4: continue
+    n, lang, heard, sent = p; m = re.match(r'([a-z]+) \(p = ([0-9.]+)\)', lang); why = []
+    if not m or m.group(1) != L: why.append(f'langue {lang}')
+    elif float(m.group(2)) < .95: why.append(f'langue {L} à {float(m.group(2)):.0%}')
+    r = difflib.SequenceMatcher(None, norm(heard), norm(sent)).ratio()
+    if r < .8 and not re.search(r'\d', heard): why.append(f'texte proche à {r:.0%}')
+    if why: out.append(f"{n} | {', '.join(why)} | entendu : {heard} | envoyé : {sent}")
+open('A-REECOUTER.txt', 'w').write('\n'.join(out) + ('\n' if out else ''))
+print(f'{len(out)} phrase(s) à réécouter → 03-voix/A-REECOUTER.txt' if out else 'aucune phrase à réécouter')
+PY
+}
+
+refaire() {
+  [ $# -gt 0 ] || { echo "ERREUR : donner les numéros (voix.sh refaire 012 087)"; exit 1; }
+  for n in "$@"; do
+    [ -f "phrases/$n.txt" ] || { echo "ERREUR : phrases/$n.txt absent"; exit 1; }
+    s=$(awk -v n="$n" '$1 == n {print $2}' seeds.txt 2>/dev/null); s=$(( ${s:-42} + 1 ))
+    { grep -v "^$n " seeds.txt 2>/dev/null || true; echo "$n $s"; } > seeds.tmp && mv seeds.tmp seeds.txt
+    rm -f "phrases/$n.wav"; echo "$n → graine $s"
+  done
+  for n in "$@"; do case $n in x*) gen x ;; *) gen $((10#$n)) $((10#$n)) ;; esac; done
+  for n in "$@"; do case $n in x*) controle x ;; *) controle $((10#$n)) $((10#$n)) ;; esac; done
+}
+
+case "${1:-tout}" in
+  gen) shift; gen "$@" ;;
+  controle) shift; controle "$@" ;;
+  refaire) shift; refaire "$@" ;;
+  tri) tri ;;
+  tout) gen; controle ;;
+  *) echo "ERREUR : commande inconnue « $1 » (--help)"; exit 1 ;;
+esac
