@@ -9,7 +9,7 @@
 #   bash ~/MyStudio/outils/voix.sh refaire 012 087   efface ces phrases et les régénère avec la graine suivante (seeds.txt), puis les recontrôle
 # Entrées : 03-voix/phrases/NNN.txt (faites par phrases.py ou outils/phrases_court.py), 03-voix/seeds.txt facultatif (« 007 43 »).
 # Sortie du tri : 03-voix/A-REECOUTER.txt (numéro, raison, entendu, attendu) ; vide = rien à réécouter.
-# Réglages : FR guidance_scale 2.8 (Kev, 2026-11-10) ; EN réglage par défaut du moteur ; profils VOIX_PROFIL_FR/EN de machines/<hostname>.env.
+# Réglages : 30 passes de calcul (num_step=30, Kev 2026-12-08 : la meilleure qualité, ~2,5× plus long) ; FR guidance_scale 2.8 (Kev, 2026-11-10) ; EN réglage par défaut du moteur ; profils VOIX_PROFIL_FR/EN de machines/<hostname>.env.
 set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -18,8 +18,8 @@ _E=$(python3 -I "$O/episode.py") || exit 1; eval "$_E"
 V="$EP/03-voix"; [ -d "$V/phrases" ] || { echo "ERREUR : $V/phrases absent (faire d'abord les phrases)"; exit 1; }
 ls "$V"/phrases/*.txt >/dev/null 2>&1 || { echo "ERREUR : aucune phrase .txt dans $V/phrases"; exit 1; }
 cd "$V"
-if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR absent de machines/$(hostname).env}; EXTRA=(-F guidance_scale=2.8)
-else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(); fi
+if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR absent de machines/$(hostname).env}; EXTRA=(-F guidance_scale=2.8 -F num_step=30)
+else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(-F num_step=30); fi
 URL=${VOIX_URL:-http://127.0.0.1:3900}
 
 garde() {   # A=tout : toutes ; A=x : les accroches ; sinon les numéros A..B

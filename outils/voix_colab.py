@@ -19,7 +19,7 @@ for f in sorted(glob.glob(f'{D}/phrases/*.txt')):
     torch.manual_seed(int(seeds.get(n, 42)))
     text = open(f).read().strip(); m = re.match(r'^\s*\(([^()]*)\)\s*(.*)$', text, re.DOTALL); cont = not m   # same mapping as VoiceStudio (voxcpm2_subprocess/main.py):
     wav = model.generate(text=f'({m.group(1).strip()}){m.group(2)}' if m else text, cfg_value=2.8, max_len=min(4096, max(256, len(text) * 6)),   # a « (consigne) » = controlled clone,
-                         inference_timesteps=10, retry_badcase=False, retry_badcase_max_times=1, reference_wav_path=f'{D}/ref.wav',  # otherwise continuation of the sample
+                         inference_timesteps=30, retry_badcase=False, retry_badcase_max_times=1, reference_wav_path=f'{D}/ref.wav',  # otherwise continuation of the sample
                          prompt_wav_path=f'{D}/ref.wav' if cont else None, prompt_text=ref_text if cont else None)
     sf.write(out, wav, sr); print(n, round(len(wav) / sr, 1), 's', flush=True)
 print('fini', file=sys.stderr)
