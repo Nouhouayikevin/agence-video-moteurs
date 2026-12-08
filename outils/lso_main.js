@@ -143,6 +143,7 @@ function renderV(t) {
 }
 
 const hd = initHD(document.getElementById('stage'));
+if (hd.prep) for (const p of DEC.plans) if (HD_PLANS.has(String(p.plan)) && p.type !== 'P') await hd.prep(String(p.plan), p, E);   // sets with a physical sky (hd/ciel.js) are prepared once before any render
 window.DUR = EXT.dur; window.EV = [];
 window.TEXTS = t => { window.render(t); return TX; };
 window.SUBTX = t => { window.render(t); return { tx: TXA, sub: SUBBOX }; };
