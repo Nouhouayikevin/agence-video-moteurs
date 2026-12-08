@@ -31,5 +31,5 @@ LEMO_ANGLE=${LEMO_ANGLE:-vulkan} node core/render/still.mjs "$R/film" --range 0.
 (cd "$R/stills" && ls t_*.jpg | sort -t_ -k2 -g | sed "s|^|$R/stills/|") | xargs .venv/bin/python core/render/sheet.py "$R/$N-planche.jpg" --cols 10 --w 160
 [ "${1:-}" = planche ] && exit 0
 LEMO_ANGLE=${LEMO_ANGLE:-vulkan} node core/render/video.mjs "$R/film" --q "v=1&ext=$N" --fps 24 --workers ${WORKERS:-1} --size 1080x1920 --out "$R/$N-rendu-muet.mp4"
-NB=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$R/$N-rendu-muet.mp4")
+NB=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$R/$N-rendu-muet.mp4" | tr -dc 0-9)   # this ffprobe prints « 1923, »
 python3 -c "import sys; n, d = int(sys.argv[1]), float(sys.argv[2]); assert abs(n - round(d * 24)) <= 1, f'rendu : {n} images pour {d} s'" "$NB" "$DUR"

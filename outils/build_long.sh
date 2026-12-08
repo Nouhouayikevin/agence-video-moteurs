@@ -30,7 +30,7 @@ LEMO_ANGLE=${LEMO_ANGLE:-vulkan} node core/render/readcheck.mjs "$R/film" --size
 [ "${1:-}" = prepa ] && { echo "$CODE prêt ($DUR s), pas de rendu"; exit 0; }
 if [ "${1:-}" != planche ]; then
   LEMO_ANGLE=${LEMO_ANGLE:-vulkan} node core/render/video.mjs "$R/film" --fps 24 --workers ${WORKERS:-2} --size 1920x1080 --out "$R/$CODE-rendu-muet.mp4"
-  N=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$R/$CODE-rendu-muet.mp4")
+  N=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$R/$CODE-rendu-muet.mp4" | tr -dc 0-9)   # this ffprobe prints « 1923, »
   python3 -c "import sys; n, d = int(sys.argv[1]), float(sys.argv[2]); assert abs(n - round(d * 24)) <= 1, f'rendu : {n} images pour {d} s (attendu {round(d * 24)})'" "$N" "$DUR"
 fi
 rm -rf "$R/stills"; mkdir -p "$R/stills"
