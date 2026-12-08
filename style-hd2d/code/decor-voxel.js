@@ -197,7 +197,9 @@ export function hills(scene, { HS = .6, X = [-170, 170], Z = [-230, 120], skip, 
     const field = fbm(X0 * .02 + 5 + seed, Z0 * .02, 2), stripe = Math.floor(fbm(X0 * .015, Z0 * .015, 7) * 8);
     const top = field > .6 ? pick(['#c8a848', '#d8b858', '#b89838'], h2(X0, Z0, 1)) : field > .55 ? pick(['#8a6a3a', '#9a7a48'], (X0 + stripe) % 2 ? .2 : .8) : pick(P.GRASS, .3 + fbm(X0 * .2, Z0 * .2, 3) * .6);
     for (let y = Math.max(-2, hgt - 3); y <= hgt; y++) g.set(X0, y, Z0, y === hgt ? jit(top, .1, h2(X0, Z0, y)) : jit(hex('#6a5a3e'), .1, h2(X0, y, Z0)));
-    if (d > 6 && h2(X0, Z0, 21) > .985) for (let a = -2; a <= 2; a++) for (let b = -3; b <= 3; b++) for (let c = -2; c <= 2; c++) if (Math.hypot(a, b * .8, c) < 2.4 + h2(a, b, c) * .5) g.set(X0 + a, hgt + 4 + b, Z0 + c, jit(pick(P.GREEN, .15 + (b + 3) / 8), .12, h2(X0 + a, b, Z0 + c)));
+    if (d > 6 && h2(X0, Z0, 21) > .985) { const k = h2(X0, Z0, 31), pin = k > .72, R = pin ? 1.6 + h2(X0, Z0, 32) : 1.8 + h2(X0, Z0, 33) * 1.8, Hh = pin ? 5 : 3, au = h2(X0, Z0, 34) > .94;   // arbres variés (Kev, 2026-12-08 : jamais la même boule copiée) : feuillus sur tronc, conifères, quelques arbres d'automne, tailles différentes
+      for (let y = 1; y < 4; y++) g.set(X0, hgt + y, Z0, jit(hex('#5a3a24'), .1, h2(X0, y, Z0)));
+      for (let a = -4; a <= 4; a++) for (let b = -Hh; b <= Hh + 2; b++) for (let c = -4; c <= 4; c++) { const rr = pin ? R * (1 - (b + Hh) / (2 * Hh + 3)) * 1.6 : R; if (Math.hypot(a, pin ? 0 : b * .8, c) < rr + h2(a + X0, b, c + Z0) * .5) g.set(X0 + a, hgt + 4 + Hh + b, Z0 + c, jit(pick(au ? ['#a8642a', '#b8862e', '#c49a3a'] : pin ? ['#24452a', '#2c4e30', '#365a38'] : P.GREEN, .15 + (b + Hh) / (2 * Hh + 3) * .7), .1, h2(X0 + a, b, Z0 + c))); } }
   }
   const m = build(g, { size: HS, oy: -.3 }); scene.add(m); return m;
 }
