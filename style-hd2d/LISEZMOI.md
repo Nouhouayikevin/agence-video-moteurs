@@ -11,6 +11,7 @@
 - **Rendu** : toujours avec la carte graphique, le `LEMO_ANGLE` de la machine devant les commandes Lemo (`~/MyStudio/ENVIRONNEMENTS.md`). Sans ça, l'image 3D sort toute blanche (voir `~/MyStudio/INSTALLATION.md` §5).
 - `comparaison.jpg` : le premier test (en haut le pixel du premier short, en bas le même moment en HD-2D).
 - Ne pas écrire « HD-2D » dans une vidéo ou un titre (c'est une marque de Square Enix) : dire « maquette » si besoin.
+- **Ciel physique** (choix de Kev, 2026-12-08, `../RENDU.md` §3 quater) : `code/hd/ciel.js` (`cielPhysique`) pour toute scène 3D en extérieur de jour : nuages en volume, ciel, lumière physiques, ombre dans les coins. Les bibliothèques se posent dans le film par `bash ~/MyStudio/outils/shaders.sh <film>` (ou d'elles-mêmes par `build_long.sh` / `build_lso.sh`) ; `shaders/package.json` garde leurs versions, `shaders.sh maj` les met à jour.
 
 ## Pièges connus (ne pas redécouvrir, leçons apprises)
 

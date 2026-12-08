@@ -14,6 +14,7 @@ R="$EP/05-rendu"; N=$CODE; LIB=${LIB:-$HOME/lemo-opuscar}
 (cd "$EP" && python3 -I "$O/lso_decoupage.py" >/dev/null && python3 -I "$O/lso_film.py" >/dev/null)
 for f in "$R"/film/*.js; do T=$(mktemp --suffix=.mjs); cp "$f" "$T"; node --check "$T" || { echo "ERREUR DE SYNTAXE dans $f"; rm "$T"; exit 1; }; rm "$T"; done
 python3 -I "$HOME/MyStudio/nan_serieux/style-pixel/code/commentaires.py" "$R"/film/*.js
+if grep -lq "hd/ciel.js" "$R"/film/*.js 2>/dev/null; then bash "$O/shaders.sh" "$R/film"; fi   # ciel physique (RENDU.md §3 quater) : ses bibliothèques, hors Git, posées avant le rendu
 cp "$EP/04-decoupage/decoupage.json" "$R/film/"
 python3 -I - "$R" "$N" <<'PY'
 import json, sys

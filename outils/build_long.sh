@@ -21,6 +21,7 @@ for f in "$R"/film/*.js; do   # a « // » in the middle of a line has broken th
   node --check "$f" 2>/dev/null || node --input-type=module -e "import fs from 'fs'; new Function(fs.readFileSync(process.argv[1],'utf8').replace(/^import.*$/mg,'').replace(/^export /mg,'').replace(/await /g,''))" "$f" || { echo "ERREUR DE SYNTAXE dans $f"; exit 1; }
 done
 python3 -I "$HOME/MyStudio/nan_serieux/style-pixel/code/commentaires.py" "$R"/film/*.js
+if grep -lq "hd/ciel.js" "$R"/film/*.js 2>/dev/null; then bash "$O/shaders.sh" "$R/film"; fi   # ciel physique (RENDU.md §3 quater) : ses bibliothèques, hors Git, posées avant le rendu
 cp "$EP/04-decoupage/decoupage.json" "$R/film/"
 (cd "$EP" && python3 -I "$O/subs.py" >/dev/null)
 DUR=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['duree_finale'])" "$R/film/decoupage.json")

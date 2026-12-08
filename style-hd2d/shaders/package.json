@@ -1,0 +1,13 @@
+{
+  "name": "mystudio-shaders",
+  "private": true,
+  "description": "Bibliothèques du ciel physique (style-hd2d/code/hd/ciel.js) : construites en hd/libs.js par outils/shaders.sh",
+  "dependencies": {
+    "@takram/three-atmosphere": "^0.19.1",
+    "@takram/three-clouds": "^0.7.6",
+    "@takram/three-geospatial": "^0.9.1",
+    "n8ao": "^2.1.1",
+    "postprocessing": "^6.39.6"
+  },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}
