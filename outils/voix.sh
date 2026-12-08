@@ -14,7 +14,7 @@ set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$O/machine.sh"
-eval "$(python3 -I "$O/episode.py")"
+_E=$(python3 -I "$O/episode.py") || exit 1; eval "$_E"
 V="$EP/03-voix"; [ -d "$V/phrases" ] || { echo "ERREUR : $V/phrases absent (faire d'abord les phrases)"; exit 1; }
 ls "$V"/phrases/*.txt >/dev/null 2>&1 || { echo "ERREUR : aucune phrase .txt dans $V/phrases"; exit 1; }
 cd "$V"

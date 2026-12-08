@@ -5,7 +5,7 @@ set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,3p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$O/machine.sh"
-eval "$(python3 -I "$O/episode.py")"; cd "$EP"
+_E=$(python3 -I "$O/episode.py") || exit 1; eval "$_E"; cd "$EP"
 [ "$LSO" = 0 ] || { echo "ERREUR : $CODE est un LSO"; exit 1; }
 [ -s 06-son/$CODE-v1.mp4 ] || { echo "ERREUR : 06-son/$CODE-v1.mp4 absent (mux.sh d'abord)"; exit 1; }
 python3 -I - "$SLUG" <<'PY'

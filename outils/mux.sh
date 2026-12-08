@@ -6,7 +6,7 @@
 set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-eval "$(python3 -I "$O/episode.py")"; cd "$EP"
+_E=$(python3 -I "$O/episode.py") || exit 1; eval "$_E"; cd "$EP"
 M=06-son/$CODE-mix.wav; I=05-rendu/$CODE-rendu-vrai.mp4; [ -f "$I" ] || I=05-rendu/$CODE-rendu-muet.mp4
 for f in "$M" "$I"; do [ -s "$f" ] || { echo "ERREUR : $f absent"; exit 1; }; done
 dv=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$I"); da=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$M")

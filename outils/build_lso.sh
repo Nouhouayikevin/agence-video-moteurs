@@ -7,7 +7,7 @@ set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$O/machine.sh"
-eval "$(python3 -I "$O/episode.py")"
+_E=$(python3 -I "$O/episode.py") || exit 1; eval "$_E"
 [ "$LSO" = 1 ] || { echo "ERREUR : $EP n'est pas un LSO (longue : build_long.sh)"; exit 1; }
 R="$EP/05-rendu"; N=$CODE; LIB=${LIB:-$HOME/lemo-opuscar}
 [ -f "$EP/04-decoupage/hook.json" ] || { echo "ERREUR : 04-decoupage/hook.json absent (la phrase choc des 3 premières secondes)"; exit 1; }

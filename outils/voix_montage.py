@@ -3,6 +3,7 @@
 # Lancer depuis le dossier de l'épisode, après caler.py :  ~/lemo-opuscar/.venv/bin/python ~/MyStudio/outils/voix_montage.py
 import json, numpy as np, soundfile as sf
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import episode; E = episode.trouve(); os.chdir(E['EP'])   # common tool: the episode comes from the folder
+for f in ('04-decoupage/decoupage.json', f"03-voix/{E['CODE']}-voix.wav"): assert os.path.isfile(f), f'{f} absent (voix_assembler.py, puis caler.py, d\'abord)'
 d = json.load(open('04-decoupage/decoupage.json')); v, sr = sf.read(f"03-voix/{E['CODE']}-voix.wav"); rng = np.random.default_rng(2)
 parts, prev = [], 0
 for p in sorted(d['pauses'], key=lambda p: p['a_voix']):

@@ -9,7 +9,7 @@ set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$O/machine.sh"
-eval "$(python3 -I "$O/episode.py")"
+_E=$(python3 -I "$O/episode.py") || exit 1; eval "$_E"
 [ "$LSO" = 0 ] || { echo "ERREUR : $CODE est un LSO : bash $O/build_lso.sh"; exit 1; }
 R="$EP/05-rendu"; LIB=${LIB:-$HOME/lemo-opuscar}
 [ -f "$EP/04-decoupage/decoupage.json" ] || { echo "ERREUR : 04-decoupage/decoupage.json absent (étape 4 d'abord)"; exit 1; }

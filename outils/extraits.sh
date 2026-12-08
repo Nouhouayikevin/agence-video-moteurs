@@ -7,14 +7,15 @@ set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$O/machine.sh"
-eval "$(python3 -I "$O/episode.py")"; E=$EP; cd "$E"
+_E=$(python3 -I "$O/episode.py") || exit 1; eval "$_E"; E=$EP; cd "$E"
 [ "$LSO" = 0 ] || { echo "ERREUR : les extraits se font depuis l'épisode, pas un LSO"; exit 1; }
 REELS=1; [ -f 05-rendu/reels.json ] || REELS=0
 for X in ${*:-E1 E2 E3 E4 E5 E6}; do
   [ -s 09-export/$X-son.wav ] || { echo "ERREUR : 09-export/$X-son.wav absent (09-export/extraits.py d'abord)"; exit 1; }
   [ "${RENDER:-1}" = 0 ] || (cd "$HOME/lemo-opuscar" && LEMO_ANGLE=${LEMO_ANGLE:-vulkan} node core/render/video.mjs "$E/05-rendu/film" --q "v=1&ext=$X" --fps 24 --workers ${WORKERS:-2} --size 1080x1920 --out "$E/09-export/$X-muet.mp4")
-  [ "${INCR:-1}" = 0 ] || ~/lemo-opuscar/.venv/bin/python 09-export/verts.py $X   # INCR=0: sound and thumbnail only (09-export/$X-vrai.mp4 kept)
-  [ "${INCR:-1}" = 0 ] || ~/lemo-opuscar/.venv/bin/python ~/agence-video/outils/incruste.py 09-export/$X-muet.mp4 09-export/$X-reels.json 09-export/$X-vrai.mp4
+  [ -s 09-export/$X-muet.mp4 ] || { echo "ERREUR : 09-export/$X-muet.mp4 absent (rendu raté ?)"; exit 1; }
+  if [ "$REELS" = 0 ]; then cp 09-export/$X-muet.mp4 09-export/$X-vrai.mp4   # no real clips in this episode
+  elif [ "${INCR:-1}" = 1 ]; then ~/lemo-opuscar/.venv/bin/python "$O/verts.py" $X && ~/lemo-opuscar/.venv/bin/python "$O/incruste.py" 09-export/$X-muet.mp4 09-export/$X-reels.json 09-export/$X-vrai.mp4; fi   # INCR=0: keeps 09-export/$X-vrai.mp4
   M=09-export/$X-son.wav
   J=$(ffmpeg -hide_banner -i "$M" -af loudnorm=I=-14:TP=-1:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
   g() { echo "$J" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
