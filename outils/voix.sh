@@ -9,6 +9,8 @@
 #   bash ~/MyStudio/outils/voix.sh refaire 012 087   efface ces phrases et les régénère avec la graine suivante (seeds.txt), puis les recontrôle
 # Entrées : 03-voix/phrases/NNN.txt (faites par phrases.py ou outils/phrases_court.py), 03-voix/seeds.txt facultatif (« 007 43 »).
 # Sortie du tri : 03-voix/A-REECOUTER.txt (numéro, raison, entendu, attendu) ; vide = rien à réécouter.
+# Garde intégrée (Kev, 2026-12-08, testée : VoiceStudio fermé → relancé ; 3 phrases lentes → redémarré, phrase suivante faite) : rythme normal VOIX_S_PAR_PHRASE de machines/<hostname>.env ;
+#   phrase en échec ou > VOIX_MAX_S → redémarrage + même phrase refaite ; 3 phrases de suite > 2× le normal → redémarrage ; 503 = modèle qui charge : attente ; modèle hors carte → redémarrage ; rythme réel au journal toutes les 20 phrases.
 # Réglages : 30 passes de calcul (num_step=30, Kev 2026-12-08 : la meilleure qualité, ~2,5× plus long) ; FR guidance_scale 2.8 (Kev, 2026-11-10) ; EN réglage par défaut du moteur ; profils VOIX_PROFIL_FR/EN de machines/<hostname>.env.
 set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
@@ -21,6 +23,21 @@ cd "$V"
 if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR absent de machines/$(hostname).env}; EXTRA=(-F guidance_scale=2.8 -F num_step=30)
 else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(-F num_step=30); fi
 URL=${VOIX_URL:-http://127.0.0.1:3900}
+NORM=${VOIX_S_PAR_PHRASE:-26}; MAXS=${VOIX_MAX_S:-150}; LENT=$((NORM * 2))   # the normal rate of this PC (machines/<hostname>.env) ; the guard below
+
+# —— the guard (Kev, 2026-12-08: « il faut que ça marche vraiment ») : VoiceStudio slows down over time (L008 : 26 s → 524 s per sentence).
+# A sentence over MAXS s or failed → VoiceStudio restarted, the same sentence tried again ; 3 sentences in a row over 2× the normal rate → restarted
+# before the next one ; the model must sit on the graphics card (>= 3 GB used once it has spoken). Every 20 sentences: the real rate in the log.
+vs_restart() {   # $1 = why. Only where VoiceStudio is a Windows program on this PC (VOIX_EXE) ; elsewhere: say it, stop
+  echo "$(date +%H:%M:%S) GARDE : $1 → VoiceStudio redémarré"
+  [ -n "${VOIX_EXE:-}" ] && command -v taskkill.exe >/dev/null || { echo "ERREUR : redémarrage impossible ici (VOIX_EXE absent) : relancer VoiceStudio à la main"; exit 1; }
+  taskkill.exe /IM VoiceStudio.exe /F >/dev/null 2>&1 || true; sleep 4
+  (cd /mnt/c && timeout 30 powershell.exe -NoProfile -Command "Start-Process -FilePath '$VOIX_EXE'" </dev/null >/dev/null 2>&1) || true   # cmd.exe « start » never gave the hand back (2026-12-08)
+  local i; for i in $(seq 1 60); do curl -s -m 3 -o /dev/null "$URL" && { sleep 5; return 0; }; sleep 3; done
+  echo "ERREUR : VoiceStudio ne revient pas après le redémarrage"; exit 1; }
+gpu_ok() {   # the voice model is on the graphics card (WSL sees the card's memory) ; no nvidia-smi = nothing to check
+  local s=/usr/lib/wsl/lib/nvidia-smi m; [ -x "$s" ] || return 0
+  m=$("$s" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1); [ "${m:-0}" -ge 3000 ]; }
 
 garde() {   # A=tout : toutes ; A=x : les accroches ; sinon les numéros A..B
   [ "$A" = tout ] && return 0
@@ -28,19 +45,37 @@ garde() {   # A=tout : toutes ; A=x : les accroches ; sinon les numéros A..B
 
 gen() {
   A=${1:-tout}; B=${2:-$A}
-  curl -s -m 5 -o /dev/null "$URL" || { echo "ERREUR : VoiceStudio ne répond pas sur $URL (le lancer sous Windows, fermer les jeux : ~5 Go de carte)"; exit 1; }
-  local n out seed fait=0
+  curl -s -m 5 -o /dev/null "$URL" || vs_restart "VoiceStudio ne répond pas sur $URL"   # closed or crashed: started again (fermer les jeux : ~5 Go de carte)
+  local n out seed fait=0 tot=0 nb=0 lents=0
   for f in phrases/*.txt; do
     n=$(basename "$f" .txt); garde "$n" || continue
     out="phrases/$n.wav"; [ -s "$out" ] && continue
     seed=$(awk -v n="$n" '$1 == n {print $2}' seeds.txt 2>/dev/null || true); seed=${seed:-42}   # no seeds.txt on a new episode: graine 42 (2026-12-08 : set -e killed the run silently here)
     echo "$(date +%H:%M) $CODE $n (graine $seed)"
-    local code; code=$(curl -s -m 600 -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
-      -F profile_id=$PROFIL -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
-    if [ "$code" = 200 ] && file "$out.part" | grep -q WAVE; then mv "$out.part" "$out"; fait=$((fait + 1))
-    else echo "ERREUR $n (http $code) : phrase sautée, relancer « voix.sh gen » la refera"; rm -f "$out.part"; fi
+    local code essai t0 dt
+    for essai in 1 2; do
+      t0=$(date +%s)
+      code=$(curl -s -m "$MAXS" -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
+        -F profile_id=$PROFIL -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
+      dt=$(( $(date +%s) - t0 ))
+      local w=0; while [ "$code" = 503 ] && [ "$w" -lt 30 ]; do   # 503 = busy, the model still loading (just after a start): wait, never restart for it (≤ 5 min)
+        sleep 10; w=$((w + 1)); t0=$(date +%s)
+        code=$(curl -s -m "$MAXS" -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
+          -F profile_id=$PROFIL -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
+        dt=$(( $(date +%s) - t0 )); done
+      if [ "$code" = 200 ] && file "$out.part" | grep -q WAVE; then mv "$out.part" "$out"; fait=$((fait + 1)); break; fi
+      rm -f "$out.part"
+      [ "$essai" = 1 ] && vs_restart "phrase $n en échec ou au-delà de $MAXS s (http $code, $dt s)" || echo "ERREUR $n (http $code) : phrase sautée, relancer « voix.sh gen » la refera"
+    done
+    if [ -s "$out" ]; then
+      tot=$((tot + dt)); nb=$((nb + 1))
+      [ "$nb" = 1 ] && ! gpu_ok && vs_restart "le modèle n'est pas sur la carte graphique (moins de 3 Go utilisés)"
+      if [ "$dt" -gt "$LENT" ]; then lents=$((lents + 1)); else lents=0; fi
+      [ "$lents" -ge 3 ] && { vs_restart "3 phrases de suite au-delà de $LENT s (normal : $NORM s)"; lents=0; }
+      [ $((nb % 20)) = 0 ] && echo "$(date +%H:%M) rythme : $((tot / nb)) s par phrase en moyenne (normal sur ce PC : $NORM s)"
+    fi
   done
-  echo "$(date +%H:%M) $CODE : $fait phrase(s) générée(s)"
+  echo "$(date +%H:%M) $CODE : $fait phrase(s) générée(s)$( [ "$nb" -gt 0 ] && echo " ; $((tot / nb)) s par phrase (normal : $NORM s)")"
 }
 
 controle() {
