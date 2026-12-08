@@ -11,6 +11,7 @@ Des scripts pour les gestes qui reviennent à chaque vidéo (demande de Kev, 202
 | `voix_assembler.py`, `voix_montage.py` | étape 3/4 : les phrases → `03-voix/<CODE>-voix.wav` (+ `.json`) ; la voix + les pauses du découpage → `04-decoupage/voix-montage.wav` | `~/lemo-opuscar/.venv/bin/python outils/voix_assembler.py` |
 | `build_long.sh`, `subs.py` | étape 5 de la longue : contrôle du code, sous-titres, temps de lecture, rendu (nombre d'images vérifié), planche ; EN : synchronise le film FR d'abord ; `prepa` / `planche` | `bash outils/build_long.sh planche` |
 | `build_lso.sh`, `lso_decoupage.py`, `lso_film.py`, `lso_main.js` | étape 4–5 d'un LSO (depuis `LSOn/`) : découpage sur la voix, film copié de la longue (FR), rendu 9:16, planche | `bash outils/build_lso.sh planche` |
+| `plans_en.py` | étape 4 d'un LSO anglais (depuis `en/…/LSOn/`) : ses plans depuis les plans FR, repères déplacés à la même place dans les phrases EN ; `--carte 26=25.7` si le nombre de phrases diffère | `python3 outils/plans_en.py` |
 | `mux.sh` | étape 6 de la longue : image (avec vrais incrustés si présents) + mix à −14 LUFS, copie téléphone ; refuse si image et son n'ont pas la même durée | `bash outils/mux.sh` |
 | `extraits.sh`, `verts.py` | étape 9 : les extraits 9:16 (rendu portrait, écrans verts remesurés et remplis, son, miniature, .srt) | `bash outils/extraits.sh E1 E3` |
 | `export_long.sh` | étape 9 de la longue : `.srt`, miniature, copies à la racine pour `livrer.py` | `bash outils/export_long.sh` |
