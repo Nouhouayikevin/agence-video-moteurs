@@ -14,6 +14,7 @@ Sortie : la vidéo incrustée (H.264, même cadence, sans son) et, avec --son, u
 (chacun à son volume, fondu court), que le mixage pose à côté de la voix.
 """
 import json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import encodeur   # NVENC when the machine has it
 
 _DIMS = {}
 def dims(src):   # width, height of a media file (cached)
@@ -60,7 +61,7 @@ def main(a):
         # and a complex filtergraph cannot reconfigure when the input format changes mid-stream (« Error reinitializing filters », L007 2026-12-06)
         norm = os.path.join(tmp, f'{k:03d}-film.mp4')
         r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error', '-ss', f'{max(0, round(a0 * 24) - .25) / 24:.4f}', '-i', film, '-vf', f'setpts=PTS-STARTPTS,fps=24,scale={W}:{H},format=yuv420p,setsar=1', '-frames:v', str(NF),
-                             '-c:v', 'libx264', '-crf', '10', '-preset', 'ultrafast', '-an', norm])
+                             *encodeur.h264(10), '-an', norm])
         if r: print('ERREUR film du morceau', k + 1); return r
         inp = ['-i', norm]; fl = [f'color=c=black:s={W}x{H}:d={d:.3f}:r=24[b0]']
         for i, c in enumerate(LL, 1):
@@ -82,7 +83,7 @@ def main(a):
         # in the middle of a window, and a complex filtergraph then fails (« Error reinitializing filters », L007 2026-12-06, a window with no layer)
         NORM = 'setpts=PTS-STARTPTS'
         fl.append(f"[0:v]{NORM},chromakey=0x00ff00:0.18:0.04[k];[b{len(LL)}][k]overlay=0:0:shortest=1[v]")
-        enc = ['-frames:v', str(NF), '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-an', part]
+        enc = ['-frames:v', str(NF), *encodeur.h264(17), '-pix_fmt', 'yuv420p', '-an', part]   # the card when there is one (outils/encodeur.py) : every piece the same encoder
         if not LL: r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error'] + inp + ['-vf', NORM] + enc)   # no real clip here: the film as it is
         else: r = subprocess.call(['ffmpeg', '-nostdin', '-y', '-v', 'error'] + inp + ['-filter_complex', ';'.join(fl), '-map', '[v]'] + enc)
         if r: print('ERREUR morceau', k + 1); return r   # numbered from 1, like the progress lines
