@@ -33,7 +33,7 @@ gen() {
   for f in phrases/*.txt; do
     n=$(basename "$f" .txt); garde "$n" || continue
     out="phrases/$n.wav"; [ -s "$out" ] && continue
-    seed=$(awk -v n="$n" '$1 == n {print $2}' seeds.txt 2>/dev/null); seed=${seed:-42}
+    seed=$(awk -v n="$n" '$1 == n {print $2}' seeds.txt 2>/dev/null || true); seed=${seed:-42}   # no seeds.txt on a new episode: graine 42 (2026-12-08 : set -e killed the run silently here)
     echo "$(date +%H:%M) $CODE $n (graine $seed)"
     local code; code=$(curl -s -m 600 -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
       -F profile_id=$PROFIL -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
@@ -82,7 +82,7 @@ refaire() {
   [ $# -gt 0 ] || { echo "ERREUR : donner les numéros (voix.sh refaire 012 087)"; exit 1; }
   for n in "$@"; do
     [ -f "phrases/$n.txt" ] || { echo "ERREUR : phrases/$n.txt absent"; exit 1; }
-    s=$(awk -v n="$n" '$1 == n {print $2}' seeds.txt 2>/dev/null); s=$(( ${s:-42} + 1 ))
+    s=$(awk -v n="$n" '$1 == n {print $2}' seeds.txt 2>/dev/null || true); s=$(( ${s:-42} + 1 ))
     { grep -v "^$n " seeds.txt 2>/dev/null || true; echo "$n $s"; } > seeds.tmp && mv seeds.tmp seeds.txt
     rm -f "phrases/$n.wav"; echo "$n → graine $s"
   done
