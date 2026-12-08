@@ -1,8 +1,8 @@
 """Test « mais / donc » d'un script (méthode des créateurs de South Park, Kev 2026-12-08 ; GUIDE-MAISON §3 ter point 5 ter).
 Entre deux temps de l'histoire, le lien doit être « mais » (un obstacle, un retournement) ou « donc » (la conséquence), jamais « et puis » (une liste).
     python3 ~/MyStudio/outils/mais_donc.py <script.md> [<voix-off.md>]
-1. LA RÈGLE (bloquante) : script.md a une section « ## Les temps (mais / donc) » : l'histoire en une ligne par temps, comme les créateurs de South Park
-   l'écrivent au tableau ; chaque ligne après la première commence par MAIS ou DONC (EN : BUT / SO / THEREFORE). Une ligne « ET PUIS » ou sans lien = KO, code 1.
+1. LA CHAÎNE (outil d'écriture à l'essai sur L008, choix de Kev : un repère, jamais bloquant) : script.md a une section « ## Les temps (mais / donc) » : l'histoire en une ligne par temps, comme les créateurs de South Park
+   l'écrivent au tableau ; chaque ligne après la première commence par MAIS ou DONC (EN : BUT / SO / THEREFORE). Une ligne « ET PUIS » ou sans lien = un passage peut-être plat, à relire. Code toujours 0.
 2. LE REPÈRE (jamais bloquant) : dans la voix-off, chaque temps de 4 phrases (~15 à 20 s) sans aucun « mais / donc » ni question est listé, à relire :
    le lien peut être sous-entendu (« Ils ouvrent le garage. Sur le tableau… » est un MAIS muet) ; seuls les « et puis » explicites sont à réécrire presque toujours.
 """
@@ -39,15 +39,15 @@ def temps(texte):
 def main(a):
     if not a or a[0] in ('-h', '--help'): print(__doc__); return 0
     ok, L, bad = temps(open(a[0], encoding='utf-8').read())
-    print(f"Les temps : {len(L)} ({sum(l.startswith(('MAIS', 'BUT')) for l in L)} MAIS, {sum(l.startswith(('DONC', 'SO', 'THEREFORE')) for l in L)} DONC)" + ('' if ok else ' — KO'))
-    for x in bad: print('  KO', x)
+    print(f"Les temps : {len(L)} ({sum(l.startswith(('MAIS', 'BUT')) for l in L)} MAIS, {sum(l.startswith(('DONC', 'SO', 'THEREFORE')) for l in L)} DONC)" + ('' if ok else ' — à relire'))
+    for x in bad: print('  à relire :', x)
     if len(a) > 1:
         R = analyse(open(a[1], encoding='utf-8').read())
         plats = [r for r in R if r['mots'] >= 20 and r['mais'] + r['donc'] == 0 and '?' not in r['debut']]
         for r in R:
             if r['puis']: print(f"  « {' / '.join(r['puis'])} » à réécrire en mais/donc : §{r['n']} {r['debut']}…")
         print(f"Repère voix-off : {len(R)} temps de 4 phrases, {sum(len(r['puis']) for r in R)} et-puis, {len(plats)} sans mais/donc explicite (à relire, pas une faute)")
-    return 0 if ok else 1
+    return 0   # a writing aid, never a gate (Kev, 2026-12-08)
 
 
 def _test():
