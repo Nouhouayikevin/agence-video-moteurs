@@ -16,7 +16,7 @@ export async function cielPhysique(renderer, scene, camera, W, H, o = {}) {
   try { L = await import('./libs.js'); }
   catch (e) { throw new Error(`cielPhysique : hd/libs.js absent ou illisible (lancer « bash ~/MyStudio/outils/shaders.sh <dossier du film> ») : ${e.message}`); }
   const { PP, ATM, CLOUDS, GEO } = L;
-  scene.background = null; renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = exposure;
+  scene.background = null; const tm0 = renderer.toneMapping, te0 = renderer.toneMappingExposure; renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = exposure;   // restored below: preparing must not change the other sets (L008: burnt frames)
 
   const comp = new PP.EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
   comp.addPass(new PP.RenderPass(scene, camera));
@@ -63,5 +63,6 @@ export async function cielPhysique(renderer, scene, camera, W, H, o = {}) {
   comp.addPass(new PP.EffectPass(camera, cl, ap));
   comp.addPass(new PP.EffectPass(camera, new PP.BloomEffect({ intensity: bloom, luminanceThreshold: .88 }), new PP.ToneMappingEffect({ mode: PP.ToneMappingMode.ACES_FILMIC })));
   comp.setSize(W, H);
-  return { composer: comp, clouds: cl, aerial: ap, sunLight: sl, skyLight: sky, setSun, render: () => { for (let i = 0; i < passes; i++) comp.render(); } };
+  renderer.toneMapping = tm0; renderer.toneMappingExposure = te0;
+  return { composer: comp, clouds: cl, aerial: ap, sunLight: sl, skyLight: sky, setSun, render: () => { for (let i = 0; i < passes; i++) comp.render(); renderer.setRenderTarget(null); renderer.autoClear = true; } };   // hand the screen back: else the next non-sky set draws into the composer's buffer (frozen, burnt frames ; L008, 2026-12-08)
 }
