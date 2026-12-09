@@ -38,10 +38,11 @@ def hook():   # fail closed: any error refuses the send
         for f in files:
             n = Path(str(f)).name
             if not n.lower().endswith(VID): continue
-            m = re.match(r'([LFS]\d{3})', n, re.I)
-            if not m: continue
-            ep = racine(Path(str(f)).expanduser().resolve()) or next(iter(sorted((EPS / 'fr' / 'episodes').glob(m.group(1).upper() + '-*'))), None)   # a video stored anywhere (LIVRABLES, scratchpad…) is traced back to its episode by its code
-            if ep is None: raise ValueError(f'vidéo {n} : épisode introuvable')
+            m = re.search(r'(?<![A-Za-z0-9])([LFS]\d{3})(?![0-9])', n, re.I)
+            if not m: continue   # a video with no episode code is not a deliverable (tests, references)
+            hits = sorted((EPS.resolve() / 'fr' / 'episodes').glob(m.group(1).upper() + '-*'))   # the episode is always found by its code under the studio root, never from the given path
+            if len(hits) != 1: raise ValueError(f'vidéo {n} : épisode {m.group(1).upper()} introuvable ou ambigu')
+            ep = hits[0]
             eps[str(ep)] = ep
         bad = [x for ep in eps.values() for x in manque(ep)]
     except Exception as e:
