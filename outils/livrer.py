@@ -169,6 +169,9 @@ def main():
         sys.exit(f'{ep.name} : le dossier doit commencer par L001, F001 ou S001')
     etat = ep / 'ETAT.md'
     if '--verifier' not in sys.argv:
+        ok = [ep / '08-revue-kev' / 'OK-KEV', Path(str(ep).replace('/en/episodes/', '/fr/episodes/')) / '08-revue-kev' / 'OK-KEV']
+        if not any(f.exists() for f in ok):   # Kev, 2026-12-09: the Windows deliverables folder only after HIS final OK (file written when he says it)
+            sys.exit(f"{ep.name} : pas d'OK final de Kev (08-revue-kev/OK-KEV absent) : on ne livre pas sur Windows.")
         if etat.exists() and fini(etat.read_text(encoding='utf-8')):
             sys.exit(f'{ep.name} est terminé : on ne le range pas (règle de Kev du 2026-11-08).')
         arrange(ep, code)
