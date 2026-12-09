@@ -21,21 +21,31 @@ def manque(ep):
         if v or n: out.append(f'{d.parent.parent.name} : checklist incomplète ({v} case(s) vide(s), {n} « NON »)')
         vids = [f.stat().st_mtime for f in d.rglob('*.mp4')]; e = d / 'ETAT.md'
         if vids and e.exists() and e.stat().st_mtime < max(vids): out.append(f'{d.parent.parent.name} : ETAT.md plus vieux que la dernière vidéo rendue')
-    rev = sorted((fr / '07-revue-technique').glob('REVUE-EXTERNE-V*.md'), key=lambda f: int(re.findall(r'V(\d+)', f.name)[0]))
+    rev = sorted((f for f in (fr / '07-revue-technique').glob('REVUE-EXTERNE-V*.md') if re.fullmatch(r'REVUE-EXTERNE-V\d+\.md', f.name)), key=lambda f: int(re.findall(r'V(\d+)', f.name)[0]))
     if not rev: out.append('aucune revue externe des vidéos (REVUE-EXTERNE-V<n>.md)')
     else:
         g = re.search(r'GRAVE\s*:\s*(\d+)', rev[-1].read_text(encoding='utf-8'))
         if not g or int(g.group(1)) > 0: out.append(f'{rev[-1].name} : pas à « GRAVE : 0 »')
     return out
 
-def hook():
-    d = json.load(sys.stdin); files = (d.get('tool_input') or {}).get('files') or []
-    eps = {}
-    for f in files:
-        ep = racine(Path(f).expanduser().resolve()) if '/episodes/' in str(Path(f).expanduser().resolve()) else None
-        code = ep.name.split('-')[0] if ep else None
-        if ep and f.endswith('.mp4') and Path(f).name.startswith(code): eps[str(ep)] = ep
-    bad = [m for ep in eps.values() for m in manque(ep)]
+VID = ('.mp4', '.mov', '.mkv', '.webm', '.m4v')
+EPS = Path.home() / 'MyStudio' / 'nan_serieux'
+
+def hook():   # fail closed: any error refuses the send
+    try:
+        d = json.load(sys.stdin); files = (d.get('tool_input') or {}).get('files') or []
+        eps = {}
+        for f in files:
+            n = Path(str(f)).name
+            if not n.lower().endswith(VID): continue
+            m = re.match(r'([LFS]\d{3})', n, re.I)
+            if not m: continue
+            ep = racine(Path(str(f)).expanduser().resolve()) or next(iter(sorted((EPS / 'fr' / 'episodes').glob(m.group(1).upper() + '-*'))), None)   # a video stored anywhere (LIVRABLES, scratchpad…) is traced back to its episode by its code
+            if ep is None: raise ValueError(f'vidéo {n} : épisode introuvable')
+            eps[str(ep)] = ep
+        bad = [x for ep in eps.values() for x in manque(ep)]
+    except Exception as e:
+        bad = [f'contrôle impossible ({e})']
     if bad:
         print('VERROU (règle de Kev) : vidéos finales pas présentables, envoi refusé :\n- ' + '\n- '.join(bad), file=sys.stderr); sys.exit(2)
 
