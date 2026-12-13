@@ -1,5 +1,6 @@
-// px.js — copied from Lemo-Opuscar pixel-rpg (MIT), adapted for « Nan, sérieux ?! » 9:16: a 180×320 framebuffer stores palette indices; colour depth / fading / collapse / colour return are all lookup-table swaps (like the SNES CGRAM)
-export const W = 180, H = 320, SCALE = 6;
+// px.js — copied from Lemo-Opuscar pixel-rpg (MIT), adapted for « Nan, sérieux ?! » : a framebuffer of palette indices, 320×180 (16:9) or 180×320 (9:16) ×6 ; colour depth / fading / collapse / colour return are all look-ups
+const LAND = (globalThis.FORMAT ?? '9:16') === '16:9';   // index.html sets FORMAT before loading main.js (outils/nouvel_episode.py) ; without it, 9:16 as before
+export const W = LAND ? 320 : 180, H = LAND ? 180 : 320, SCALE = 6;
 export const T = 255;                      // transparent
 
 // —— Main palette: ENDESGA-32 (0–31) + protected colours (32+, the fade tables leave them alone) ——
@@ -12,16 +13,18 @@ const HEX = [
   '#ff3d8b', '#f43f5e', '#ff6b3d', '#ffffff', '#181425', '#a8205a',
   // 38–44 world additions: khaki uniform ramp, eucalyptus grey-greens, bright daytime sky
   '#a39a5c', '#6e6a3e', '#45432a', '#86a17f', '#5b745c', '#9ad8ff', '#4fb3ec',
+  // 45 KEY: pure green, never drawn for itself: outils/incruste.py puts the real clip there (L007)
+  '#00ff00',
 ];
 export const C = {
   rust: 0, clay: 1, sand: 2, tan: 3, brown: 4, dbrown: 5, umber: 6, crimson: 7, red: 8, orange: 9, amber: 10, yellow: 11,
   lime: 12, green: 13, dgreen: 14, teal: 15, navy: 16, blue: 17, cyan: 18, white: 19, silver: 20, steel: 21, slate: 22,
   dslate: 23, night: 24, ink: 25, hot: 26, plum: 27, rose: 28, pink: 29, skin: 30, skinS: 31,
   mag: 32, cer: 33, cor: 34, uw: 35, uk: 36, magD: 37,
-  kh: 38, khD: 39, khK: 40, euc: 41, eucD: 42, skyL: 43, sky: 44,
+  kh: 38, khD: 39, khK: 40, euc: 41, eucD: 42, skyL: 43, sky: 44, key: 45,
 };
 export const NPAL = HEX.length;
-export const PROTECT = new Set([32, 33, 34, 35, 36, 37]);
+export const PROTECT = new Set([32, 33, 34, 35, 36, 37, 45]);
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 export const RGB = HEX.map(rgb);
 const lum = ([r, g, b]) => .299 * r + .587 * g + .114 * b;
@@ -145,7 +148,7 @@ export function sprFromRows(rows, map) {       // string sprite → {w,h,d}
 }
 
 // —— Output: index → RGB (optionally two tables + per-pixel choice: dithered transition for colour return / collapse) → ×6 nearest neighbour ——
-export function makeOut(canvas) {
+export function makeOut(canvas, W = LAND ? 320 : 180, H = LAND ? 180 : 320, SCALE = 6) {   // the 9:16 extracts use a 360×640 buffer ×3 (main.js, mode v)
   const lo = document.createElement('canvas'); lo.width = W; lo.height = H;
   const g = lo.getContext('2d'); const img = g.createImageData(W, H); const u32 = new Uint32Array(img.data.buffer);
   const o = canvas.getContext('2d'); o.imageSmoothingEnabled = false;

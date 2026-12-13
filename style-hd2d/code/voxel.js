@@ -48,7 +48,7 @@ export function voxelFacer(camera) {
         if (!b.visible) continue;
         const img = b.material.map?.image, big = !img?.getContext || img.width > 64;   // big textures (trees, scenery) stay upright plates turning on the vertical axis
         const ref = big ? camera.position : shotCam;
-        b.getWorldPosition(wp); b.rotation.set(0, Math.atan2(ref.x - wp.x, ref.z - wp.z), 0);
+        b.getWorldPosition(wp); b.rotation.set(0, Math.atan2(ref.x - wp.x, ref.z - wp.z), b.userData.roll ?? 0);   // roll: a character falling over (userData.roll)
         if (!big) voxel(b);
       }
     },
