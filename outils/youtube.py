@@ -344,10 +344,17 @@ def playlist(lang, nom, ids):
     P = [p for p in yt.playlists().list(part='snippet', mine=True, maxResults=50).execute()['items'] if p['snippet']['title'] == nom]
     pid = P[0]['id'] if P else yt.playlists().insert(part='snippet,status', body={'snippet': {'title': nom, 'defaultLanguage': lang}, 'status': {'privacyStatus': 'public'}}).execute()['id']
     if not P: print(f'  playlist « {nom} » créée : https://www.youtube.com/playlist?list={pid}')
-    deja = {i['contentDetails']['videoId'] for i in yt.playlistItems().list(part='contentDetails', playlistId=pid, maxResults=50).execute()['items']}
+    import time
+    from googleapiclient.errors import HttpError
+    deja = {i['contentDetails']['videoId'] for i in yt.playlistItems().list(part='contentDetails', playlistId=pid, maxResults=50).execute()['items']} if P else set()   # a brand-new playlist is not readable yet
     for vid in ids:
         if vid in deja: continue
-        yt.playlistItems().insert(part='snippet', body={'snippet': {'playlistId': pid, 'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}).execute(); print(f'  {vid} ajoutée à « {nom} »')
+        for essai in range(6):   # a new playlist answers 404 for a few seconds
+            try: yt.playlistItems().insert(part='snippet', body={'snippet': {'playlistId': pid, 'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}).execute(); break
+            except HttpError as x:
+                if x.resp.status != 404 or essai == 5: raise
+                time.sleep(5)
+        print(f'  {vid} ajoutée à « {nom} »')
 
 
 def main():
