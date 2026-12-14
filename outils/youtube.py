@@ -19,6 +19,9 @@
     outils/youtube.py public fr|en <id>…          # make these videos public now (only on Kev's OK)
     outils/youtube.py titre fr|en <id> "<titre>"  # change a title (100 characters at most, not only hashtags)
     outils/youtube.py playlist fr|en "<nom>" [<id>…]   # create the public playlist if missing, add the videos not yet in it
+    outils/youtube.py accueil fr|en <id>          # the channel trailer shown to non-subscribers
+    outils/youtube.py essai fr|en [long]          # A-to-Z test (vertical Short, or 16:9 with « long »): a 3 s video « TEST MyStudio » uploaded private + scheduled, thumbnail, .srt,
+                                                  # read back, added to a playlist, then deleted (only videos titled « TEST MyStudio… » can be deleted)
 
 <ep> = an episode folder (nan_serieux/fr/episodes/L009-… ; the EN channel lives in nahholdupreally/en/episodes/, paused). The channel comes from the path (/fr/ or /en/).
 Files: the deliverables arranged by outils/livrer.py (LIVRABLES of the machine, else the episode); texts from 09-export/<name>-textes.md.
@@ -255,6 +258,10 @@ def envoyer(eps):
                     v.update(id=r['id'], fichier=str(mp4), envoye=dt.datetime.now(PARIS).isoformat(timespec='minutes')); faits.append('video'); sauve_plan(e, p)
                     print(f'  {n} : envoyée, privée, sortie {v["date"]} {p["heure"]} → https://youtu.be/{r["id"]}')
                 if 'miniature' not in faits:
+                    import time   # YouTube refuses a thumbnail before the video is processed (tested 2026-12-14): wait up to 10 min, else the next `envoyer` retries
+                    for _ in range(60):
+                        if yt.videos().list(part='status', id=v['id']).execute()['items'][0]['status']['uploadStatus'] == 'processed': break
+                        time.sleep(10)
                     try:
                         yt.thumbnails().set(videoId=v['id'], media_body=MediaFileUpload(str(fichier(e, n, '-miniature.jpg')))).execute(); faits.append('miniature')
                     except HttpError as x:
@@ -358,18 +365,67 @@ def playlist(lang, nom, ids):
         print(f'  {vid} ajoutée à « {nom} »')
 
 
+def accueil(lang, vid):
+    yt = api(lang); cid = verifie_chaine(lang)
+    b = yt.channels().list(part='brandingSettings', id=cid).execute()['items'][0]['brandingSettings']
+    b.setdefault('channel', {})['unsubscribedTrailer'] = vid
+    yt.channels().update(part='brandingSettings', body={'id': cid, 'brandingSettings': {'channel': b['channel']}}).execute()
+    print(f'  vidéo d\'accueil (non-abonnés) : {vid}')
+
+
+def essai(lang, long=False):
+    """Each step prints OK or KO; the test video is always deleted at the end, even after a KO."""
+    import subprocess, tempfile, time
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import MediaFileUpload
+    d = Path(tempfile.mkdtemp()); mp4, jpg, srt = d / 'test.mp4', d / 'test.jpg', d / 'test.srt'
+    subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', f"testsrc2=s={'1920x1080' if long else '1080x1920'}:r=24:d=3", '-f', 'lavfi', '-i', 'sine=f=440:d=3', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', str(mp4)], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720', '-frames:v', '1', str(jpg)], check=True)
+    srt.write_text('1\n00:00:00,000 --> 00:00:02,500\nTest MyStudio\n')
+    yt = api(lang); verifie_chaine(lang); R, vid = [], None
+    ok = lambda k, d='': (R.append(('OK', k)), print(f'  OK  {k} {d}'))
+    ko = lambda k, x: (R.append(('KO', k)), print(f'  KO  {k} : {str(x)[:200]}'))
+    try:
+        quand = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=3)).replace(microsecond=0)
+        r = yt.videos().insert(part='snippet,status', body={'snippet': {'title': 'TEST MyStudio (à supprimer)', 'description': 'Essai automatique #science #test #mystudio', 'categoryId': ENTERTAINMENT},
+                               'status': {'privacyStatus': 'private', 'publishAt': quand.isoformat().replace('+00:00', 'Z'), 'selfDeclaredMadeForKids': False}},
+                               media_body=MediaFileUpload(str(mp4), resumable=True)).execute()
+        vid = r['id']; ok('envoi privé + programmation', f'https://youtu.be/{vid}')
+        try: yt.captions().insert(part='snippet', body={'snippet': {'videoId': vid, 'language': lang, 'name': ''}}, media_body=MediaFileUpload(str(srt), mimetype='application/octet-stream')).execute(); ok('sous-titres .srt')
+        except HttpError as x: ko('sous-titres .srt', x)
+        for i in range(12):
+            s = yt.videos().list(part='status,processingDetails', id=vid).execute()['items'][0]
+            if s['status']['uploadStatus'] == 'processed': break
+            time.sleep(10)
+        try: yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(jpg))).execute(); ok('miniature')
+        except HttpError as x: ko('miniature (chaîne vérifiée par téléphone ? youtube.com/verify)', x)
+        ok('relecture', f"({s['status']['uploadStatus']}, {s['status']['privacyStatus']}, sortie {s['status'].get('publishAt')})") if s['status'].get('publishAt') else ko('relecture', 'publishAt absent')
+        try:
+            yt.videos().update(part='snippet', body={'id': vid, 'snippet': {'title': 'TEST MyStudio (à supprimer) titre changé', 'categoryId': ENTERTAINMENT}}).execute(); ok('changement de titre')
+        except HttpError as x: ko('changement de titre', x)
+    except HttpError as x: ko('envoi', x)
+    finally:
+        if vid:
+            t = yt.videos().list(part='snippet', id=vid).execute()['items'][0]['snippet']['title']
+            if t.startswith('TEST MyStudio'): yt.videos().delete(id=vid).execute(); ok('suppression de la vidéo test')
+            else: ko('suppression', f'titre inattendu « {t} » : rien supprimé')
+    print(f"essai : {sum(s == 'OK' for s, _ in R)} OK, {sum(s == 'KO' for s, _ in R)} KO")
+
+
 def main():
     a = sys.argv[1:]
     if not a: print(__doc__); return
     cmd, rest = a[0], a[1:]
     opt = lambda k, d=None: rest[rest.index(k) + 1] if k in rest else d
-    eps = [Path(x) for x in rest if not x.startswith('--') and x not in {opt('--debut'), opt('--heure'), opt('--ok')}] if cmd not in ('liste', 'prive', 'public', 'titre', 'playlist', 'connexion', 'qui') else []
+    eps = [Path(x) for x in rest if not x.startswith('--') and x not in {opt('--debut'), opt('--heure'), opt('--ok')}] if cmd not in ('liste', 'prive', 'public', 'titre', 'playlist', 'accueil', 'essai', 'connexion', 'qui') else []
     for e in eps:
         if not (e / '09-export').is_dir(): die(f'{e} : pas un dossier d\'épisode')
-    if cmd in ('liste', 'prive', 'public', 'titre', 'playlist'):
+    if cmd in ('liste', 'prive', 'public', 'titre', 'playlist', 'accueil', 'essai'):
         if not rest or rest[0] not in CHAINES: die(f'{cmd} fr|en …')
         lang, R2 = rest[0], rest[1:]
         if cmd == 'liste': return liste(lang)
+        if cmd == 'essai': return essai(lang, long='long' in R2)
+        if cmd == 'accueil': return accueil(lang, R2[0]) if R2 else die('accueil fr <id>')
         if cmd in ('prive', 'public'): return prive(lang, R2, 'private' if cmd == 'prive' else 'public') if R2 else die(f'{cmd} fr <id>…')
         if cmd == 'titre': return titre(lang, R2[0], R2[1] if len(R2) > 1 else '') if R2 else die('titre fr <id> "<titre>"')
         return playlist(lang, R2[0], R2[1:]) if R2 else die('playlist fr "<nom>" [<id>…]')
