@@ -8,7 +8,7 @@
     outils/youtube.py connexion fr|en             # once per channel: Kev signs in (OAuth), the token stays in ~/.config/mystudio/youtube/
     outils/youtube.py qui                         # which channel each token opens (refuses a token on the wrong channel)
     outils/youtube.py calendrier <ep>… [--debut AAAA-MM-JJ] [--heure 17:00]
-                                                  # proposes the dates (GUIDE-MAISON §8) -> <ep>/09-export/publication.json + a table for Kev
+                                                  # proposes the dates (GUIDE-MAISON §8: long on Saturday, one short a day, 17:00) -> <ep>/09-export/publication.json + a table for Kev
     outils/youtube.py valider <ep>… --ok "<Kev's words>"   # only after Kev's final OK AND his OK on the calendar
     outils/youtube.py envoyer <ep>…               # checks, then uploads every video PRIVATE with publishAt (+ thumbnail, .srt); resumes where it stopped
     outils/youtube.py etat <ep>…                  # what YouTube says (processing, privacy, scheduled date, link)
@@ -178,7 +178,7 @@ def calendrier(eps, debut, heure):
     if len(lang) != 1: die('un calendrier par chaîne : épisodes FR et EN à part')
     lang = lang.pop()
     today = dt.date.today()
-    d0 = dt.date.fromisoformat(debut) if debut else today + dt.timedelta(days=(4 - today.weekday()) % 7 or 7)   # next Friday
+    d0 = dt.date.fromisoformat(debut) if debut else today + dt.timedelta(days=(5 - today.weekday()) % 7 or 7)   # next Saturday (GUIDE-MAISON §8, 2026-12-14)
     if d0 <= today: die('--debut doit être dans le futur')
     tous = {e: videos(e) for e in eps}
     groupes = [[(e, n, k) for e in eps for n, k in tous[e] if k == kind] for kind in ('short', 'lso', 'extrait')]
