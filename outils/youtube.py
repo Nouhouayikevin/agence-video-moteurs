@@ -16,6 +16,7 @@
   Channel housekeeping (rule 64, only what Kev asked):
     outils/youtube.py liste fr|en                 # every upload: id, privacy, date, title -> also <channel>/veille/brut/<date>/videos-<lang>.json
     outils/youtube.py prive fr|en <id>…           # set these videos private (a scheduled one stays private: its publishAt is removed)
+    outils/youtube.py public fr|en <id>…          # make these videos public now (only on Kev's OK)
     outils/youtube.py titre fr|en <id> "<titre>"  # change a title (100 characters at most, not only hashtags)
     outils/youtube.py playlist fr|en "<nom>" [<id>…]   # create the public playlist if missing, add the videos not yet in it
 
@@ -324,12 +325,12 @@ def liste(lang):
     f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(out, ensure_ascii=False, indent=1)); print(f'{len(out)} vidéos (gardé : {f})')
 
 
-def prive(lang, ids):
+def prive(lang, ids, etat='private'):
     yt = api(lang); verifie_chaine(lang)
     for v in yt.videos().list(part='status', id=','.join(ids)).execute()['items']:
         st = {k: v['status'][k] for k in ('embeddable', 'license', 'publicStatsViewable', 'selfDeclaredMadeForKids') if k in v['status']}
-        yt.videos().update(part='status', body={'id': v['id'], 'status': dict(st, privacyStatus='private')}).execute()   # no publishAt: a scheduled video stays private
-        print(f"  {v['id']} : privée (était {v['status']['privacyStatus']}{', programmée' if v['status'].get('publishAt') else ''})")
+        yt.videos().update(part='status', body={'id': v['id'], 'status': dict(st, privacyStatus=etat)}).execute()   # no publishAt: a scheduled video stays as set
+        print(f"  {v['id']} : {'privée' if etat == 'private' else 'publique'} (était {v['status']['privacyStatus']}{', programmée' if v['status'].get('publishAt') else ''})")
 
 
 def titre(lang, vid, new):
@@ -362,14 +363,14 @@ def main():
     if not a: print(__doc__); return
     cmd, rest = a[0], a[1:]
     opt = lambda k, d=None: rest[rest.index(k) + 1] if k in rest else d
-    eps = [Path(x) for x in rest if not x.startswith('--') and x not in {opt('--debut'), opt('--heure'), opt('--ok')}] if cmd not in ('liste', 'prive', 'titre', 'playlist', 'connexion', 'qui') else []
+    eps = [Path(x) for x in rest if not x.startswith('--') and x not in {opt('--debut'), opt('--heure'), opt('--ok')}] if cmd not in ('liste', 'prive', 'public', 'titre', 'playlist', 'connexion', 'qui') else []
     for e in eps:
         if not (e / '09-export').is_dir(): die(f'{e} : pas un dossier d\'épisode')
-    if cmd in ('liste', 'prive', 'titre', 'playlist'):
+    if cmd in ('liste', 'prive', 'public', 'titre', 'playlist'):
         if not rest or rest[0] not in CHAINES: die(f'{cmd} fr|en …')
         lang, R2 = rest[0], rest[1:]
         if cmd == 'liste': return liste(lang)
-        if cmd == 'prive': return prive(lang, R2) if R2 else die('prive fr <id>…')
+        if cmd in ('prive', 'public'): return prive(lang, R2, 'private' if cmd == 'prive' else 'public') if R2 else die(f'{cmd} fr <id>…')
         if cmd == 'titre': return titre(lang, R2[0], R2[1] if len(R2) > 1 else '') if R2 else die('titre fr <id> "<titre>"')
         return playlist(lang, R2[0], R2[1:]) if R2 else die('playlist fr "<nom>" [<id>…]')
     if cmd == 'connexion':
