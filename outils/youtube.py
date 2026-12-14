@@ -13,6 +13,11 @@
     outils/youtube.py envoyer <ep>…               # checks, then uploads every video PRIVATE with publishAt (+ thumbnail, .srt); resumes where it stopped
     outils/youtube.py etat <ep>…                  # what YouTube says (processing, privacy, scheduled date, link)
     outils/youtube.py effacer <ep>…               # deletes the local .mp4 of every video YouTube has finished processing
+  Channel housekeeping (rule 64, only what Kev asked):
+    outils/youtube.py liste fr|en                 # every upload: id, privacy, date, title -> also <channel>/veille/brut/<date>/videos-<lang>.json
+    outils/youtube.py prive fr|en <id>…           # set these videos private (a scheduled one stays private: its publishAt is removed)
+    outils/youtube.py titre fr|en <id> "<titre>"  # change a title (100 characters at most, not only hashtags)
+    outils/youtube.py playlist fr|en "<nom>" [<id>…]   # create the public playlist if missing, add the videos not yet in it
 
 <ep> = an episode folder (nan_serieux/fr/episodes/L009-… ; the EN channel lives in nahholdupreally/en/episodes/, paused). The channel comes from the path (/fr/ or /en/).
 Files: the deliverables arranged by outils/livrer.py (LIVRABLES of the machine, else the episode); texts from 09-export/<name>-textes.md.
@@ -300,14 +305,66 @@ def effacer(eps):
         print(f'{e.name} : {gain / 1e9:.2f} Go libérés')
 
 
+DOSSIER = {'fr': 'nan_serieux', 'en': 'nahholdupreally'}
+
+
+def liste(lang):
+    yt = api(lang); up = yt.channels().list(part='contentDetails', mine=True).execute()['items'][0]['contentDetails']['relatedPlaylists']['uploads']
+    ids, tok = [], None
+    while True:
+        r = yt.playlistItems().list(part='contentDetails', playlistId=up, maxResults=50, pageToken=tok).execute()
+        ids += [i['contentDetails']['videoId'] for i in r['items']]; tok = r.get('nextPageToken')
+        if not tok: break
+    V = []
+    for i in range(0, len(ids), 50):
+        V += yt.videos().list(part='snippet,status,contentDetails', id=','.join(ids[i:i + 50])).execute()['items']
+    out = [{'id': v['id'], 'prive': v['status']['privacyStatus'], 'sortie': v['status'].get('publishAt') or v['snippet']['publishedAt'], 'duree': v['contentDetails']['duration'], 'titre': v['snippet']['title']} for v in V]
+    for v in sorted(out, key=lambda v: v['sortie']): print(f"  {v['id']}  {v['prive']:<8} {v['sortie'][:10]}  {v['duree']:<9} {v['titre']}")
+    f = Path.home() / 'MyStudio' / DOSSIER[lang] / 'veille' / 'brut' / dt.date.today().isoformat() / f'videos-{lang}.json'
+    f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(out, ensure_ascii=False, indent=1)); print(f'{len(out)} vidéos (gardé : {f})')
+
+
+def prive(lang, ids):
+    yt = api(lang); verifie_chaine(lang)
+    for v in yt.videos().list(part='status', id=','.join(ids)).execute()['items']:
+        st = {k: v['status'][k] for k in ('embeddable', 'license', 'publicStatsViewable', 'selfDeclaredMadeForKids') if k in v['status']}
+        yt.videos().update(part='status', body={'id': v['id'], 'status': dict(st, privacyStatus='private')}).execute()   # no publishAt: a scheduled video stays private
+        print(f"  {v['id']} : privée (était {v['status']['privacyStatus']}{', programmée' if v['status'].get('publishAt') else ''})")
+
+
+def titre(lang, vid, new):
+    if not new or not re.sub(r'#\S+', '', new).strip() or len(new) > 100: die('titre vide, fait de hashtags, ou de plus de 100 caractères')
+    yt = api(lang); verifie_chaine(lang); v = yt.videos().list(part='snippet', id=vid).execute()['items'][0]; s = v['snippet']
+    body = {'id': vid, 'snippet': {k: s[k] for k in ('categoryId', 'description', 'tags', 'defaultLanguage', 'defaultAudioLanguage') if k in s} | {'title': new}}
+    yt.videos().update(part='snippet', body=body).execute(); print(f"  {vid} : « {s['title']} » → « {new} »")
+
+
+def playlist(lang, nom, ids):
+    yt = api(lang); verifie_chaine(lang)
+    P = [p for p in yt.playlists().list(part='snippet', mine=True, maxResults=50).execute()['items'] if p['snippet']['title'] == nom]
+    pid = P[0]['id'] if P else yt.playlists().insert(part='snippet,status', body={'snippet': {'title': nom, 'defaultLanguage': lang}, 'status': {'privacyStatus': 'public'}}).execute()['id']
+    if not P: print(f'  playlist « {nom} » créée : https://www.youtube.com/playlist?list={pid}')
+    deja = {i['contentDetails']['videoId'] for i in yt.playlistItems().list(part='contentDetails', playlistId=pid, maxResults=50).execute()['items']}
+    for vid in ids:
+        if vid in deja: continue
+        yt.playlistItems().insert(part='snippet', body={'snippet': {'playlistId': pid, 'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}).execute(); print(f'  {vid} ajoutée à « {nom} »')
+
+
 def main():
     a = sys.argv[1:]
     if not a: print(__doc__); return
     cmd, rest = a[0], a[1:]
     opt = lambda k, d=None: rest[rest.index(k) + 1] if k in rest else d
-    eps = [Path(x) for x in rest if not x.startswith('--') and x not in {opt('--debut'), opt('--heure'), opt('--ok')}]
+    eps = [Path(x) for x in rest if not x.startswith('--') and x not in {opt('--debut'), opt('--heure'), opt('--ok')}] if cmd not in ('liste', 'prive', 'titre', 'playlist', 'connexion', 'qui') else []
     for e in eps:
         if not (e / '09-export').is_dir(): die(f'{e} : pas un dossier d\'épisode')
+    if cmd in ('liste', 'prive', 'titre', 'playlist'):
+        if not rest or rest[0] not in CHAINES: die(f'{cmd} fr|en …')
+        lang, R2 = rest[0], rest[1:]
+        if cmd == 'liste': return liste(lang)
+        if cmd == 'prive': return prive(lang, R2) if R2 else die('prive fr <id>…')
+        if cmd == 'titre': return titre(lang, R2[0], R2[1] if len(R2) > 1 else '') if R2 else die('titre fr <id> "<titre>"')
+        return playlist(lang, R2[0], R2[1:]) if R2 else die('playlist fr "<nom>" [<id>…]')
     if cmd == 'connexion':
         lang = rest[0] if rest and rest[0] in CHAINES else die('connexion fr|en')
         creds(lang, interactive=True); print(f'connectée : {verifie_chaine(lang)} ({CHAINES[lang]})')
