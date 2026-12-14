@@ -11,7 +11,7 @@
 # Sortie du tri : 03-voix/A-REECOUTER.txt (numéro, raison, entendu, attendu) ; vide = rien à réécouter.
 # Garde intégrée (Kev, 2026-12-08, testée : VoiceStudio fermé → relancé ; 3 phrases lentes → redémarré, phrase suivante faite) : rythme normal VOIX_S_PAR_PHRASE de machines/<hostname>.env ;
 #   phrase en échec ou > VOIX_MAX_S → redémarrage + même phrase refaite ; 3 phrases de suite > 2× le normal → redémarrage ; 503 = modèle qui charge : attente ; modèle hors carte → redémarrage ; rythme réel au journal toutes les 20 phrases.
-# Réglages : 30 passes de calcul (num_step=30, Kev 2026-12-08 : la meilleure qualité, ~2,5× plus long) ; FR guidance_scale 2.8 (Kev, 2026-11-10) ; EN réglage par défaut du moteur ; profils VOIX_PROFIL_FR/EN de machines/<hostname>.env.
+# Réglages : 20 passes de calcul (num_step=20, Kev 2026-12-14 ; 30 du 2026-12-08 au 2026-12-14 : « peu de différence entendue », ~1,5× plus long) ; FR guidance_scale 2.8 (Kev, 2026-11-10) ; EN réglage par défaut du moteur ; profils VOIX_PROFIL_FR/EN de machines/<hostname>.env.
 set -euo pipefail
 [ "${1:-}" = --help ] || [ "${1:-}" = -h ] && { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 O="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -20,8 +20,8 @@ _E=$(python3 -I "$O/episode.py") || exit 1; eval "$_E"
 V="$EP/03-voix"; [ -d "$V/phrases" ] || { echo "ERREUR : $V/phrases absent (faire d'abord les phrases)"; exit 1; }
 ls "$V"/phrases/*.txt >/dev/null 2>&1 || { echo "ERREUR : aucune phrase .txt dans $V/phrases"; exit 1; }
 cd "$V"
-if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR absent de machines/$(hostname).env}; EXTRA=(-F guidance_scale=2.8 -F num_step=30)
-else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(-F num_step=30); fi
+if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR absent de machines/$(hostname).env}; EXTRA=(-F guidance_scale=2.8 -F num_step=20)
+else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(-F num_step=20); fi
 URL=${VOIX_URL:-http://127.0.0.1:3900}
 NORM=${VOIX_S_PAR_PHRASE:-26}; MAXS=${VOIX_MAX_S:-150}; LENT=$((NORM * 2))   # the normal rate of this PC (machines/<hostname>.env) ; the guard below
 

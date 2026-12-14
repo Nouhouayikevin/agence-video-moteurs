@@ -3,7 +3,7 @@
     ~/lemo-opuscar/.venv/bin/python ~/MyStudio/outils/extraits.py          (depuis le dossier de l'épisode)
 Chaque extrait = sa phrase d'accroche (voix x1…x6) sur une vraie scène 3D du film qui bouge, puis le passage de la longue coupé sur une vraie
 phrase (cartes de chapitre retirées), fini net : pas de carte de fin, pas de « la suite sur la chaîne ». Son : le mix de la longue coupé aux
-mêmes points, l'accroche sur une harpe douce. Durée ≥ 1:01 (formats.toml) ou refus.
+mêmes points, l'accroche sur une harpe douce. Durée dans l'intervalle de formats.toml ou refus.
 Ce qui est propre au sujet vit dans l'épisode, 09-export/extraits_sujet.py (gabarit : outils/gabarit_extraits_sujet.py), exécuté ici avec
 B(plan, dt), at(début de sous-titre), CUE, CARDS, idx sous la main :
   EX   = {'E1': (début s, fin s, 'x1'), …}          en temps du film
@@ -59,7 +59,7 @@ for name, (a, b, hv) in EX.items():
     parts[-1] = fade(parts[-1], .04, .35)   # clean end on the last sentence
     snd = np.concatenate(parts).astype(np.float32); sf.write(f'09-export/{name}-son.wav', snd, SR)
     dur = len(snd) / SR
-    assert dur >= 61, f'{name} trop court : {dur:.1f} s (PRODUCTION.md étape 9 : au moins 1:01)'
+    import duree; lo, hi = duree.intervalle('extrait'); assert lo <= dur <= hi, f'{name} : {dur:.1f} s hors de {lo}-{hi} s (formats.toml)'
     out[name] = dict(dur=round(dur, 3), hook=dict(d=round(hd, 3), text=ht, **HOOK[name]), end=dict(d=0, text=''), segs=[[round(x, 3), round(y, 3)] for x, y in segs])
     print(name, f'{int(dur // 60)}:{dur % 60:04.1f}', len(segs), 'morceaux', [f'{x:.2f}–{y:.2f}' for x, y in segs])
 json.dump(out, open('05-rendu/film/ext.json', 'w'), ensure_ascii=False, indent=1)
