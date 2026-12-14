@@ -4,7 +4,7 @@ case "${1:-}" in ""|-h|--help) cat <<'AIDE'
 enchaine.sh : évite d'écrire un script jetable à chaque fois (et de lancer deux travaux Google en même temps).
 usage : nohup bash outils/enchaine.sh <journal> "titre::commande" ["titre::commande" …] &
   ex.   nohup bash outils/enchaine.sh /tmp/suite.log "LSO1 FR::bash outils/finir_lso.sh nan_serieux/fr/episodes/F001-jensen-huang LSO1" \
-                                              "LSO1 EN::bash outils/finir_lso.sh nan_serieux/en/episodes/F001-jensen-huang LSO1" &
+                                              "LSO2 FR::bash outils/finir_lso.sh nan_serieux/fr/episodes/F001-jensen-huang LSO2" &
 Le journal contient « HH:MM titre », puis le résultat de la commande, puis « HH:MM fin » ou « ERREUR : titre (code N) ».
 Surveiller avec Monitor : tail -n 0 -f <journal> | grep --line-buffered -E "ERREUR|fin|rangé"   (-n 0 : sans rejouer les anciennes erreurs).
 État : `<journal>.etat` contient une seule ligne (EN COURS (2/3) titre, BLOQUÉ … ou FINI) : `cat <journal>.etat` répond à « ça avance ? » sans lire le journal ; une notification de bureau (`notify-send`) part à la fin et à l'erreur. Une commande à la fois, dans le dossier où on lance. Pour l'arrêter : `kill $(cat <journal>.pid)` (ou TaskStop pour une tâche lancée par Claude Code). Ni `pkill -f` ni `ps | grep <nom>` : le nom est dans la ligne de commande de celui qui tue (mon `kill` s'est tué lui-même deux fois, 2026-11-22 et 23).

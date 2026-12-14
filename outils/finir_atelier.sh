@@ -1,6 +1,6 @@
 #!/bin/bash
 # Finish ONE video already rendered (silent) on the Google workshop, then bring it back and file it: the PC computes nothing.
-# usage: bash outils/finir_atelier.sh <episode folder> <LSOn|En>     e.g. bash outils/finir_atelier.sh nan_serieux/en/episodes/L006-black-friday LSO2
+# usage: bash outils/finir_atelier.sh <episode folder> <LSOn|En>     e.g. bash outils/finir_atelier.sh nan_serieux/fr/episodes/L006-black-friday LSO2
 # LSOn: lso_son.py (score, foley, mix, mux -14 LUFS, .srt, 9:16 thumbnail, phone copy); En: extraits.sh with RENDER=0.
 # The workshop must already hold the episode once (bash outils/atelier_colab.sh envoie <episode folder>): sons/, 06-son/son.py, the mix, the hook voices.
 # Lessons (2026-11-19): an LSO folder that only had 05-rendu there (sent by « envoie --mp4 ») failed with no visible error: the LSO folder is now
@@ -12,7 +12,7 @@ set -e
 set -- "$(realpath "$1")" "$2"; cd "$HOME/MyStudio"
 R=$(realpath --relative-to=. "$1"); x=$2; A="bash $HOME/MyStudio/outils/atelier_colab.sh"
 C=$(basename "$R"); C=${C%%-*}   # episode code: L006-black-friday -> L006
-l=$(echo "$R" | sed -n 's#.*nan_serieux/\([a-z]*\)/episodes/.*#\1#p')
+l=$(echo "$R" | sed -n 's#.*/\([a-z]*\)/episodes/.*#\1#p')
 case $x in
   LSO*) muet=$R/$x/05-rendu/$x-rendu-muet.mp4; run='~/lemo-opuscar/.venv/bin/python lso_son.py '$x; tel=$x/06-son/$C-$x-telephone.mp4; dest=$C-LSO/$x
         need="lso_son.py $x/04-decoupage/decoupage.json $x/03-voix/$x-voix.wav 06-son/son.py"

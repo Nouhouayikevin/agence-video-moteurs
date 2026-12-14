@@ -13,7 +13,7 @@
 Impressions and click rate only exist in the Reporting API (reach reports, since 2026-01-15): the first `portee` creates the daily
 report job; YouTube fills it within ~48 h (with past days), then every day. Age, sex and country are hidden by YouTube below a
 minimum audience: an empty table means « too few viewers », not an error.
-Every result is also saved as JSON in nan_serieux/veille/brut/<date>/youtube-<fr|en>-<what>.json. Same login as outils/youtube.py.
+Every result is also saved as JSON in <channel>/veille/brut/<date>/youtube-<fr|en>-<what>.json (fr: nan_serieux, en: nahholdupreally). Same login as outils/youtube.py.
 """
 import sys
 if __name__ == '__main__' and {'-h', '--help'} & set(sys.argv[1:]): print(__doc__); raise SystemExit   # help anywhere, nothing run
@@ -25,11 +25,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import youtube as Y
 
 REACH = 'channel_reach_basic_a1'
-BRUT = Path.home() / 'MyStudio' / 'nan_serieux' / 'veille' / 'brut' / dt.date.today().isoformat()
+DOSSIER = {'fr': 'nan_serieux', 'en': 'nahholdupreally'}   # each channel its folder (rule 63)
+BRUT = lambda lang: Path.home() / 'MyStudio' / DOSSIER[lang] / 'veille' / 'brut' / dt.date.today().isoformat()
 
 
 def garde(lang, quoi, data):
-    BRUT.mkdir(parents=True, exist_ok=True); f = BRUT / f'youtube-{lang}-{quoi}.json'
+    B = BRUT(lang); B.mkdir(parents=True, exist_ok=True); f = B / f'youtube-{lang}-{quoi}.json'
     f.write_text(json.dumps(data, ensure_ascii=False, indent=1)); print(f'\n(gardé : {f})')
 
 
@@ -64,7 +65,7 @@ def portee(lang, quiet=False):
 
 
 def trouve_id(lang, x):
-    for f in (Path.home() / 'MyStudio' / 'nan_serieux' / lang / 'episodes').glob('*/09-export/publication.json'):
+    for f in (Path.home() / 'MyStudio' / DOSSIER[lang] / lang / 'episodes').glob('*/09-export/publication.json'):
         for v in json.loads(f.read_text())['videos']:
             if v['nom'] == x and v.get('id'): return v['id']
     if len(x) == 11: return x

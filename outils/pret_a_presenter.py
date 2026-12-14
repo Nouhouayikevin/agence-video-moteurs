@@ -9,7 +9,7 @@ import json, re, sys
 from pathlib import Path
 
 def racine(p):   # the episode folder containing path p (…/episodes/<CODE>-<slug>), or None
-    m = re.search(r'^(.*/nan_serieux/(?:fr|en)/episodes/[A-Z]\d{3}-[^/]+)', str(p))
+    m = re.search(r'^(.*/[a-z_]+/(?:fr|en)/episodes/[A-Z]\d{3}-[^/]+)', str(p))   # any channel folder
     return Path(m.group(1)) if m else None
 
 def manque(ep):

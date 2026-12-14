@@ -14,7 +14,7 @@
     outils/youtube.py etat <ep>…                  # what YouTube says (processing, privacy, scheduled date, link)
     outils/youtube.py effacer <ep>…               # deletes the local .mp4 of every video YouTube has finished processing
 
-<ep> = an episode folder (nan_serieux/fr/episodes/L009-…). The channel comes from the path (/fr/ or /en/).
+<ep> = an episode folder (nan_serieux/fr/episodes/L009-… ; the EN channel lives in nahholdupreally/en/episodes/, paused). The channel comes from the path (/fr/ or /en/).
 Files: the deliverables arranged by outils/livrer.py (LIVRABLES of the machine, else the episode); texts from 09-export/<name>-textes.md.
 Keys: ~/.config/mystudio/youtube/client.json (OAuth desktop client, from Google Cloud) and <fr|en>.json (tokens). Never in Git.
 Setup and lessons: INSTALLATION.md « YouTube ». Quota: a refused request (quota) saves the state; `envoyer` again the next day resumes.
@@ -164,10 +164,10 @@ def charge_plan(ep):
 def sauve_plan(ep, p): plan_file(ep).write_text(json.dumps(p, ensure_ascii=False, indent=1) + '\n')
 
 
-def jours_pris(lang, sauf):
-    """Days already holding a short on this channel (other episodes' calendars)."""
+def jours_pris(episodes, sauf):
+    """Days already holding a short on this channel (other episodes' calendars, in the same <channel>/<lang>/episodes folder)."""
     pris = set()
-    for f in (Path.home() / 'MyStudio' / 'nan_serieux' / lang / 'episodes').glob('*/09-export/publication.json'):
+    for f in episodes.glob('*/09-export/publication.json'):
         if f.parent.parent.resolve() in sauf: continue
         pris |= {v['date'] for v in json.loads(f.read_text())['videos'] if v['type'] != 'longue'}
     return pris
@@ -183,7 +183,7 @@ def calendrier(eps, debut, heure):
     tous = {e: videos(e) for e in eps}
     groupes = [[(e, n, k) for e in eps for n, k in tous[e] if k == kind] for kind in ('short', 'lso', 'extrait')]
     shorts = [g[i] for i in range(max(map(len, groupes))) for g in groupes if i < len(g)]   # round robin: S, LSO, extract, S, …
-    pris, jour, P = jours_pris(lang, {e.resolve() for e in eps}), d0, {e: [] for e in eps}
+    pris, jour, P = jours_pris(eps[0].resolve().parent, {e.resolve() for e in eps}), d0, {e: [] for e in eps}
     for e in eps:
         P[e] += [{'nom': n, 'type': k, 'date': d0.isoformat()} for n, k in tous[e] if k == 'longue']   # the long: the Friday
     for e, n, k in shorts:

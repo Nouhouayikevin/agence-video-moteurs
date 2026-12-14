@@ -11,14 +11,14 @@ import os, re, sys
 def trouve(d='.'):
     p = os.path.realpath(d)
     while p != '/':
-        m = re.search(r'/nan_serieux/(fr|en)/episodes/(([A-Z]\d{3})-[^/]+)(/(LSO\d))?$', p)
+        m = re.search(r'/[a-z_]+/(fr|en)/episodes/(([A-Z]\d{3})-[^/]+)(/(LSO\d))?$', p)   # any channel folder (nan_serieux, nahholdupreally…)
         if m:
             langue, slug, code, _, lso = m.groups()
             long_ = p[:m.start(4)] if lso else p
             return dict(EP=p, CODE=lso or code, SLUG=slug, LANGUE=langue, LONG=long_, FR=long_.replace(f'/{langue}/episodes/', '/fr/episodes/'),
                         LSO='1' if lso else '0', CODE_LONG=code)
         p = os.path.dirname(p)
-    sys.exit(f'ERREUR : {os.path.realpath(d)} n\'est pas dans un épisode (nan_serieux/<fr|en>/episodes/<CODE>-<nom>[/LSOn])')
+    sys.exit(f'ERREUR : {os.path.realpath(d)} n\'est pas dans un épisode (<chaîne>/<fr|en>/episodes/<CODE>-<nom>[/LSOn])')
 
 
 if __name__ == '__main__':
