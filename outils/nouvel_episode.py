@@ -60,7 +60,7 @@ def main(argv=None):
     dirs = [f'{x.racine}/{x.chaine}/{l}/episodes/{nom}' for l in L]
     for d in dirs:
         if os.path.exists(d): sys.exit(f'ERREUR : {d} existe déjà (rien n\'est écrasé)')
-    autres = [e for l in ('fr', 'en') for e in os.listdir(f'{x.racine}/{x.chaine}/{l}/episodes') if e.startswith(x.code + '-')] if os.path.isdir(f'{x.racine}/{x.chaine}/fr/episodes') else []
+    autres = [e for l in L if os.path.isdir(f'{x.racine}/{x.chaine}/{l}/episodes') for e in os.listdir(f'{x.racine}/{x.chaine}/{l}/episodes') if e.startswith(x.code + '-')]   # only the channel's languages (rule 63)
     if autres: sys.exit(f'ERREUR : le code {x.code} est déjà pris ({autres[0]})')
     try: duree = subprocess.run([sys.executable, f'{O}/duree.py', fmt], capture_output=True, text=True, timeout=30).stdout.strip().splitlines()[:1]
     except Exception as e: duree = [f'(duree.py : {e})']
