@@ -20,6 +20,8 @@
     outils/youtube.py titre fr|en <id> "<titre>"  # change a title (100 characters at most, not only hashtags)
     outils/youtube.py playlist fr|en "<nom>" [<id>…]   # create the public playlist if missing, add the videos not yet in it
     outils/youtube.py accueil fr|en <id>          # the channel trailer shown to non-subscribers
+    outils/youtube.py profil fr|en <description.txt> "<mot clé, mot clé…>"   # channel description (1000 chars max) and keywords
+    outils/youtube.py banniere fr|en <image.png>  # channel banner (2560×1440, < 6 MB; the texts inside the centre 1546×423)
     outils/youtube.py essai fr|en [long]          # A-to-Z test (vertical Short, or 16:9 with « long »): a 3 s video « TEST MyStudio » uploaded private + scheduled, thumbnail, .srt,
                                                   # read back, added to a playlist, then deleted (only videos titled « TEST MyStudio… » can be deleted)
 
@@ -37,7 +39,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machine.charge()   # LIVRABLES
 
 KEYS = Path.home() / '.config' / 'mystudio' / 'youtube'
-CHAINES = {'fr': '@nanserieuxla', 'en': '@nahholdupreally'}   # GUIDE-MAISON §0
+CHAINES = {'fr': '@nanserieuxla', 'en': '@youdhateithere'}   # FR GUIDE-MAISON §0 ; EN renamed « You'd Hate It Here » on 2026-12-14 (was @nahholdupreally)
 SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl',
           'https://www.googleapis.com/auth/yt-analytics.readonly']
 PARIS = ZoneInfo('Europe/Paris')
@@ -373,6 +375,27 @@ def accueil(lang, vid):
     print(f'  vidéo d\'accueil (non-abonnés) : {vid}')
 
 
+def profil(lang, fichier, mots):
+    desc = Path(fichier).read_text().strip()
+    if len(desc) > 1000: die(f'description de {len(desc)} caractères (1 000 au plus)')
+    yt = api(lang); cid = verifie_chaine(lang)
+    b = yt.channels().list(part='brandingSettings', id=cid).execute()['items'][0]['brandingSettings'].get('channel', {})
+    kw = ' '.join(f'"{k.strip()}"' if ' ' in k.strip() else k.strip() for k in mots.split(',') if k.strip())
+    b.update(description=desc, keywords=kw)
+    yt.channels().update(part='brandingSettings', body={'id': cid, 'brandingSettings': {'channel': b}}).execute()
+    print(f'  description ({len(desc)} car.) et mots clés posés sur {CHAINES[lang]}')
+
+
+def banniere(lang, image):
+    from googleapiclient.http import MediaFileUpload
+    if Path(image).stat().st_size > 6_000_000: die('bannière > 6 Mo')
+    yt = api(lang); cid = verifie_chaine(lang)
+    url = yt.channelBanners().insert(media_body=MediaFileUpload(str(image), mimetype='image/png')).execute()['url']
+    b = yt.channels().list(part='brandingSettings', id=cid).execute()['items'][0]['brandingSettings']
+    yt.channels().update(part='brandingSettings', body={'id': cid, 'brandingSettings': {'channel': b.get('channel', {}), 'image': {'bannerExternalUrl': url}}}).execute()
+    print(f'  bannière posée sur {CHAINES[lang]}')
+
+
 def essai(lang, long=False):
     """Each step prints OK or KO; the test video is always deleted at the end, even after a KO."""
     import subprocess, tempfile, time
@@ -417,15 +440,17 @@ def main():
     if not a: print(__doc__); return
     cmd, rest = a[0], a[1:]
     opt = lambda k, d=None: rest[rest.index(k) + 1] if k in rest else d
-    eps = [Path(x) for x in rest if not x.startswith('--') and x not in {opt('--debut'), opt('--heure'), opt('--ok')}] if cmd not in ('liste', 'prive', 'public', 'titre', 'playlist', 'accueil', 'essai', 'connexion', 'qui') else []
+    eps = [Path(x) for x in rest if not x.startswith('--') and x not in {opt('--debut'), opt('--heure'), opt('--ok')}] if cmd not in ('liste', 'prive', 'public', 'titre', 'playlist', 'accueil', 'essai', 'profil', 'banniere', 'connexion', 'qui') else []
     for e in eps:
         if not (e / '09-export').is_dir(): die(f'{e} : pas un dossier d\'épisode')
-    if cmd in ('liste', 'prive', 'public', 'titre', 'playlist', 'accueil', 'essai'):
+    if cmd in ('liste', 'prive', 'public', 'titre', 'playlist', 'accueil', 'essai', 'profil', 'banniere'):
         if not rest or rest[0] not in CHAINES: die(f'{cmd} fr|en …')
         lang, R2 = rest[0], rest[1:]
         if cmd == 'liste': return liste(lang)
         if cmd == 'essai': return essai(lang, long='long' in R2)
         if cmd == 'accueil': return accueil(lang, R2[0]) if R2 else die('accueil fr <id>')
+        if cmd == 'profil': return profil(lang, R2[0], R2[1] if len(R2) > 1 else '') if R2 else die('profil fr <description.txt> "<mots clés>"')
+        if cmd == 'banniere': return banniere(lang, R2[0]) if R2 else die('banniere fr <image.png>')
         if cmd in ('prive', 'public'): return prive(lang, R2, 'private' if cmd == 'prive' else 'public') if R2 else die(f'{cmd} fr <id>…')
         if cmd == 'titre': return titre(lang, R2[0], R2[1] if len(R2) > 1 else '') if R2 else die('titre fr <id> "<titre>"')
         return playlist(lang, R2[0], R2[1:]) if R2 else die('playlist fr "<nom>" [<id>…]')
