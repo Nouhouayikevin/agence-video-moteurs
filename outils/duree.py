@@ -21,6 +21,11 @@ def table(chaine='nan_serieux'):
     return t
 
 
+def langues(chaine='nan_serieux'):
+    """The channel's active languages ([chaine] langues of formats.toml ; rule 63: the EN channel paused on 2026-12-14 → ["fr"])."""
+    return table(chaine).get('chaine', {}).get('langues', ['fr', 'en'])
+
+
 def intervalle(fmt, chaine='nan_serieux'):
     if fmt not in FORMATS:
         sys.exit(f'format inconnu : {fmt} (formats : {", ".join(FORMATS)})')
@@ -65,4 +70,4 @@ if __name__ == '__main__':
     else:
         fmt = a[0]; s = tirer(fmt, ch); d = table(ch)['debit']; lo, hi = intervalle(fmt, ch)
         print(f'{fmt} : durée visée {mmss(s)} (intervalle {mmss(lo)} à {mmss(hi)}, {ch}/formats.toml)')
-        print(f'  texte de la voix : ~{round(s / 60 * d["fr"])} mots en FR, ~{round(s / 60 * d["en"])} en EN (à noter dans ETAT.md : « Durée visée »)')
+        print(f'  texte de la voix : ~{round(s / 60 * d["fr"])} mots en FR' + (f', ~{round(s / 60 * d["en"])} en EN' if 'en' in langues() else '') + ' (à noter dans ETAT.md : « Durée visée »)')
