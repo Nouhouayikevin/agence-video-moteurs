@@ -4,7 +4,7 @@ le vrai prouve, notre univers raconte). Minimum par format : style_min dans <cha
     python3 outils/part_style.py <dossier de l'épisode>              # la vidéo entière
     python3 outils/part_style.py <dossier de l'épisode> --extraits   # chaque extrait (05-rendu/film/ext.json ; l'accroche compte comme notre style)
 Code 1 si une vidéo est sous son minimum (checklist de l'étape 7).
-Lecture : 05-rendu/edl.json (feuille de montage, F002 et suivants) : plan voxel (X) et carte de chapitre = notre style ; vrai plein écran (V, K) = vrai ;
+Lecture : 05-rendu/edl.json (feuille de montage, F002 et suivants) : plan voxel (X), plan en 3D au trait (T, règle 66) et carte de chapitre = notre style ; vrai plein écran (V, K) = vrai ;
 vrai posé DANS notre décor (B : écran d'un décor voxel ; S : la chambre pixel autour d'une vraie caméra) = moitié-moitié. Sans edl.json :
 05-rendu/reels.json (couches de vrai : plein cadre = vrai, plus petit = moitié). Sans les deux : tout est à nous.
 """
@@ -12,7 +12,7 @@ if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:])
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import duree
 
-POIDS = {'X': 1.0, 'N': 1.0, 'B': .5, 'S': .5, 'V': 0.0, 'K': 0.0}   # share of OUR style in each kind of montage row
+POIDS = {'T': 1.0, 'X': 1.0, 'N': 1.0, 'B': .5, 'S': .5, 'V': 0.0, 'K': 0.0}   # share of OUR style in each kind of montage row
 
 
 def morceaux(ep):
