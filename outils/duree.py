@@ -70,4 +70,4 @@ if __name__ == '__main__':
     else:
         fmt = a[0]; s = tirer(fmt, ch); d = table(ch)['debit']; lo, hi = intervalle(fmt, ch)
         print(f'{fmt} : durée visée {mmss(s)} (intervalle {mmss(lo)} à {mmss(hi)}, {ch}/formats.toml)')
-        print(f'  texte de la voix : ~{round(s / 60 * d["fr"])} mots en FR' + (f', ~{round(s / 60 * d["en"])} en EN' if 'en' in langues() else '') + ' (à noter dans ETAT.md : « Durée visée »)')
+        print('  texte de la voix : ' + ', '.join(f'~{round(s / 60 * d[l])} mots en {l.upper()}' for l in langues(ch)) + ' (à noter dans ETAT.md : « Durée visée »)')   # the channel's own languages
