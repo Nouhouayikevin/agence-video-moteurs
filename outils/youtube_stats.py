@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import youtube as Y
 
 REACH = 'channel_reach_basic_a1'
-DOSSIER = {'fr': 'nan_serieux', 'en': 'nahholdupreally'}   # each channel its folder (rule 63)
+DOSSIER = {'fr': 'nan_serieux', 'en': 'nahholdupreally'}   # each channel its folder
 BRUT = lambda lang: Path.home() / 'MyStudio' / DOSSIER[lang] / 'veille' / 'brut' / dt.date.today().isoformat()
 
 

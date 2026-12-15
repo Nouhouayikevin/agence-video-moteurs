@@ -4,7 +4,7 @@ case "${1:-}" in ""|-h|--help) cat <<'AIDE'
 miniature_film.sh : refait la miniature du film.
 usage : bash outils/miniature_film.sh <dossier de l'épisode>        ex. nan_serieux/fr/episodes/F001-jensen-huang
 Envoie seulement 05-rendu/film (petit), rend `?thumb=1` en 1920×1080 avec image.mjs (~1 min de logiciel), ramène 09-export/<CODE>-miniature.jpg
-et le copie dans <CODE>/ si ce dossier existe. Regarder le résultat à l'œil avant tout (MEMOIRE règle 39, GUIDE-MAISON §1 « Le test de l'inconnu »).
+et le copie dans <CODE>/ si ce dossier existe. Regarder le résultat à l'œil avant tout (MEMOIRE P4, GUIDE-MAISON §1 « Le test de l'inconnu »).
 AIDE
 exit 0;; esac
 set -u

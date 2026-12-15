@@ -5,7 +5,7 @@ finir_lso.sh : la finition de plusieurs LSO en une commande (machine, envoi de l
 usage : bash outils/finir_lso.sh <dossier de l'épisode> LSO1 [LSO2 …]
   ex.   bash outils/finir_lso.sh nan_serieux/fr/episodes/F001-jensen-huang LSO1 LSO2
 Avant : LSOn/05-rendu/LSOn-rendu-muet.mp4 rendu (outils/rendu_colab.sh).
-La machine est vérifiée sur la machine elle-même (« a-t-elle cet épisode ? »), jamais sur un fichier-marqueur (MEMOIRE règle 40) ; sinon elle est refaite
+La machine est vérifiée sur la machine elle-même (« a-t-elle cet épisode ? »), jamais sur un fichier-marqueur (MEMOIRE P9) ; sinon elle est refaite
 et l'épisode envoyé (~10 min). Une ligne par étape : « HH:MM LSO1 », « rangé dans … », « fin ». Stoppe à la première erreur (« ERREUR : … »).
 Lancer en arrière-plan avec outils/enchaine.sh ou nohup, et surveiller le journal avec Monitor (tail -n 0 -f).
 AIDE

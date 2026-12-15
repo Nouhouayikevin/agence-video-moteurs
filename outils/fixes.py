@@ -29,7 +29,7 @@ def stills(film, pts, size, q, tag):   # pts = [(time, label)]
 
 HOOK_T = [0.0, 0.5, 1.2, 3.0]   # PRODUCTION.md étape 2 : les 3 premières secondes à 0 / 0,5 / 1,2 / 3 s (2026-11-23 : les accroches faibles de F001 n'ont été vues qu'après les rendus)
 
-def thumb_board():   # the thumbnail + the reference thumbnails of 00-sujet/miniatures-ref/ side by side: the stranger test BEFORE any long render (MEMOIRE 39)
+def thumb_board():   # the thumbnail + the reference thumbnails of 00-sujet/miniatures-ref/ side by side: the stranger test BEFORE any long render (GUIDE-MAISON §1)
     stills(film, [(0, 'miniature')], '1920x1080', 'thumb=1', 'miniature')
     refs = sorted(f for f in (os.listdir(f'{E}/00-sujet/miniatures-ref') if os.path.isdir(f'{E}/00-sujet/miniatures-ref') else []) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')))
     ims = [Image.open(f'{OUT}/raw-miniature/t_0.00.jpg').convert('RGB')] + [Image.open(f'{E}/00-sujet/miniatures-ref/{f}').convert('RGB') for f in refs]

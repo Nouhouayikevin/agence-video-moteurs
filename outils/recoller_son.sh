@@ -5,7 +5,7 @@ recoller_son.sh : image de <A> + son de <B> → <sortie>, en `ffmpeg -c copy`.
 usage : bash outils/recoller_son.sh <image.mp4> <avec-son.mp4> <sortie.mp4>
   ex.   bash outils/recoller_son.sh 05-rendu/F001-rendu-muet.mp4 F001/F001-jensen-huang.mp4 /tmp/F001-nouveau.mp4
 Sert quand l'image change (rendu refait) mais que le son et la durée sont les mêmes : évite d'envoyer un muet de plus de 300 Mo à Google (la machine est
-perdue au-delà, MEMOIRE règle 40). Refuse si les durées diffèrent de plus de 0,5 s (le son ne serait plus calé). Affiche la durée et le niveau (−14 LUFS attendu).
+perdue au-delà, MEMOIRE P9). Refuse si les durées diffèrent de plus de 0,5 s (le son ne serait plus calé). Affiche la durée et le niveau (−14 LUFS attendu).
 Ne remplace rien : copier ensuite le résultat à sa place et garder l'ancien fichier jusqu'à vérification de 3 images (début, milieu, fin).
 AIDE
 exit 0;; esac

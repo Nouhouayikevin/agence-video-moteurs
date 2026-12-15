@@ -10,7 +10,7 @@ Sources: the episode root (what export.sh / extraits.sh write) and 09-export/ (t
 Files at the root are moved, files in 09-export/ are copied. Never on a finished episode (ETAT.md « terminé »):
 episodes finished before 2026-11-08 keep their old layout (Kev's rule).
 Where the machine sets LIVRABLES (machines/<hostname>.env, e.g. the Windows Videos folder seen from WSL, Kev 2026-12-05) : the same folders are put
-there too, as $LIVRABLES/<channel>/<language>/<episode>/<code>-Extraits/E1/… : the .mp4 are MOVED (not in Git; since 2026-12-13 Claude uploads them from there with youtube.py, rule 62, then deletes the
+there too, as $LIVRABLES/<channel>/<language>/<episode>/<code>-Extraits/E1/… : the .mp4 are MOVED (not in Git; since 2026-12-13 Claude uploads them from there with youtube.py, MEMOIRE P13, then deletes the
 folder), the .srt, thumbnails and texts are COPIED (Git keeps them). The check then finds the videos there.
 """
 if __name__ == '__main__' and {'-h', '--help'} & set(__import__('sys').argv[1:]): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run

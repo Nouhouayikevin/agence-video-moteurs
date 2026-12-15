@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remeasures a channel's model channels (rule 64, VEILLE.md §3 bis) with yt-dlp, slowly, and says what changed since last time.
+"""Remeasures a channel's model channels (MEMOIRE P4, VEILLE.md §3 bis) with yt-dlp, slowly, and says what changed since last time.
 
     python3 outils/chaines_modeles.py <channel folder>      # e.g. nan_serieux : reads the URLs of <channel>/veille/COMPTES.md
     python3 outils/chaines_modeles.py --test                # self-check, no network

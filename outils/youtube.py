@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["google-api-python-client>=2.150", "google-auth-oauthlib>=1.2"]
 # ///
-"""Posts our videos on YouTube (rule 62, PUBLICATION.md §0): calendar, upload, thumbnail, .srt, then local clean-up.
+"""Posts our videos on YouTube (MEMOIRE P13, PUBLICATION.md §0): calendar, upload, thumbnail, .srt, then local clean-up.
 
     outils/youtube.py connexion fr|en             # once per channel: Kev signs in (OAuth), the token stays in ~/.config/mystudio/youtube/
     outils/youtube.py qui                         # which channel each token opens (refuses a token on the wrong channel)
@@ -13,7 +13,7 @@
     outils/youtube.py envoyer <ep>…               # checks, then uploads every video PRIVATE with publishAt (+ thumbnail, .srt); resumes where it stopped
     outils/youtube.py etat <ep>…                  # what YouTube says (processing, privacy, scheduled date, link)
     outils/youtube.py effacer <ep>…               # deletes the local .mp4 of every video YouTube has finished processing
-  Channel housekeeping (rule 64, only what Kev asked):
+  Channel housekeeping (MEMOIRE P4, only what Kev asked):
     outils/youtube.py liste fr|en                 # every upload: id, privacy, date, title -> also <channel>/veille/brut/<date>/videos-<lang>.json
     outils/youtube.py prive fr|en <id>…           # set these videos private (a scheduled one stays private: its publishAt is removed)
     outils/youtube.py public fr|en <id>…          # make these videos public now (only on Kev's OK)

@@ -56,11 +56,11 @@ def main(argv=None):
     if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', x.slug): sys.exit(f'ERREUR : slug « {x.slug} » : minuscules, chiffres et tirets (pnj-simulation)')
     fmt = x.format or {'L': 'longue', 'S': 'short', 'F': 'film'}[x.code[0]]
     nom = f'{x.code}-{x.slug}'
-    sys.path.insert(0, O); import duree; L = [l for l in ('fr', 'en') if l in duree.langues(x.chaine)] if os.path.exists(f'{duree.AGENCE}/{x.chaine}/formats.toml') else ['fr', 'en']   # rule 63: only the channel's active languages
+    sys.path.insert(0, O); import duree; L = [l for l in ('fr', 'en') if l in duree.langues(x.chaine)] if os.path.exists(f'{duree.AGENCE}/{x.chaine}/formats.toml') else ['fr', 'en']   # only the channel's active languages
     dirs = [f'{x.racine}/{x.chaine}/{l}/episodes/{nom}' for l in L]
     for d in dirs:
         if os.path.exists(d): sys.exit(f'ERREUR : {d} existe déjà (rien n\'est écrasé)')
-    autres = [e for l in L if os.path.isdir(f'{x.racine}/{x.chaine}/{l}/episodes') for e in os.listdir(f'{x.racine}/{x.chaine}/{l}/episodes') if e.startswith(x.code + '-')]   # only the channel's languages (rule 63)
+    autres = [e for l in L if os.path.isdir(f'{x.racine}/{x.chaine}/{l}/episodes') for e in os.listdir(f'{x.racine}/{x.chaine}/{l}/episodes') if e.startswith(x.code + '-')]   # only the channel's languages
     if autres: sys.exit(f'ERREUR : le code {x.code} est déjà pris ({autres[0]})')
     try: duree = subprocess.run([sys.executable, f'{O}/duree.py', fmt], capture_output=True, text=True, timeout=30).stdout.strip().splitlines()[:1]
     except Exception as e: duree = [f'(duree.py : {e})']
@@ -96,7 +96,7 @@ if __name__ == '__main__':
         d = main(['L099', 'test-sujet', '--racine', r])
         assert os.path.isdir(f'{d[-1]}/LSO4/09-export') and 'AVANT DE COMMENCER' in open(f'{d[0]}/07-revue-technique/CHECKLIST.md').read()
         assert os.path.isfile(f'{d[0]}/05-rendu/film/hd/ciel.js') and os.path.isfile(f'{d[0]}/04-decoupage/plans_sujet.py') and os.path.isfile(f'{d[-1]}/LSO2/05-rendu/textes.js')
-        import duree; assert len(d) == len([l for l in ('fr', 'en') if l in duree.langues()]), d   # rule 63: one folder per active language
+        import duree; assert len(d) == len([l for l in ('fr', 'en') if l in duree.langues()]), d   # one folder per active language
         if len(d) > 1: assert not os.path.exists(f'{d[1]}/05-rendu/film'), 'le film EN se recopie du FR au build'
         for bad in (['L099', 'test-sujet'], ['L001', 'autre'], ['X1', 'a'], ['L100', 'Pas Bon']):
             try: main(bad + ['--racine', r]); raise AssertionError(f'{bad} accepté')

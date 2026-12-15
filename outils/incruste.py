@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""incruste.py : pose les vrais extraits (vidéos, images) SOUS le film rendu, par écran vert (MEMOIRE règles 41-42, RENDU.md §2 bis).
+"""incruste.py : pose les vrais extraits (vidéos, images) SOUS le film rendu, par écran vert (MEMOIRE P4 et P11, RENDU.md §2 bis).
 
 usage : python3 outils/incruste.py <film-muet.mp4> <reels.json> <sortie.mp4> [--son <reels-son.wav>] [--medias <dossier>]
         (sur la machine Google : l'encodage d'un film entier est un calcul lourd)

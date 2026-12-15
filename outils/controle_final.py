@@ -81,7 +81,7 @@ def main():
     if not a or a[0] in ('-h', '--help'): print(__doc__); return 0
     e = episode.trouve(a[0]); seul = a[a.index('--seulement') + 1:] if '--seulement' in a else []; complet = '--complet' in a
     total_ko = 0
-    import duree; actives = duree.langues(Path(e['LONG']).parts[-4])   # rule 63: the channel's active languages (EN paused since 2026-12-14)
+    import duree; actives = duree.langues(Path(e['LONG']).parts[-4])   # the channel's active languages (EN paused since 2026-12-14)
     for lang in [l for l in ('fr', 'en') if l in actives]:
         ep = Path(e['LONG'].replace(f"/{e['LANGUE']}/episodes/", f'/{lang}/episodes/'))
         if not ep.is_dir(): print(f'KO : {ep} absent (langues actives : {", ".join(actives)})'); total_ko += 1; continue

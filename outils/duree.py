@@ -22,7 +22,7 @@ def table(chaine='nan_serieux'):
 
 
 def langues(chaine='nan_serieux'):
-    """The channel's active languages ([chaine] langues of formats.toml ; rule 63: the EN channel paused on 2026-12-14 → ["fr"])."""
+    """The channel's active languages ([chaine] langues of formats.toml ; the EN channel paused on 2026-12-14 → ["fr"])."""
     return table(chaine).get('chaine', {}).get('langues', ['fr', 'en'])
 
 

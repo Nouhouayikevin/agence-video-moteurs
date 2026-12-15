@@ -14,7 +14,7 @@ def racine(p):   # the episode folder containing path p (…/episodes/<CODE>-<sl
 
 def manque(ep):
     ep = Path(ep).resolve(); fr = Path(str(ep).replace('/en/episodes/', '/fr/episodes/')); en = Path(str(fr).replace('/fr/episodes/', '/en/episodes/')); out = []
-    sys.path.insert(0, str(Path(__file__).resolve().parent)); import duree   # rule 63: only the channel's active languages
+    sys.path.insert(0, str(Path(__file__).resolve().parent)); import duree   # only the channel's active languages
     for d in [x for x, l in ((fr, 'fr'), (en, 'en')) if l in duree.langues(fr.parts[-4])]:
         c = d / '07-revue-technique' / 'CHECKLIST.md'
         if not c.exists(): out.append(f'{d.parent.parent.name} : CHECKLIST.md absente'); continue

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""medias.py : télécharge les vrais médias d'un épisode (MEMOIRE règle 42) à partir de son annuaire 01-recherche/MEDIAS.md.
+"""medias.py : télécharge les vrais médias d'un épisode (MEMOIRE P11) à partir de son annuaire 01-recherche/MEDIAS.md.
 
 usage : python3 outils/medias.py <dossier de l'épisode> [id …]      (sans id : tout ce qui manque)
         python3 outils/medias.py <épisode> --liste                    (ce qui est là, ce qui manque)
