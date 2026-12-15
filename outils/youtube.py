@@ -40,7 +40,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machin
 
 KEYS = Path.home() / '.config' / 'mystudio' / 'youtube'
 CHAINES = {'fr': '@nanserieux', 'en': '@youdhateithere', 'sci': '@nanlascience'}   # sci : « nan (La science) », secondary channel of the same Google account (Kev, 2026-12-15), id UCboxj6zLW_Nx_1f4OXreMJA
-CHAINES_A_CONFIRMER = {'sci'}   # FR renamed by Kev on 2026-12-15 (was @nanserieuxla), same channel id ; GUIDE-MAISON §0 ; EN renamed « You'd Hate It Here » on 2026-12-14 (was @nahholdupreally)
+ISO = {'fr': 'fr', 'en': 'en', 'sci': 'fr'}   # the language YouTube expects for each channel key
+CHAINES_A_CONFIRMER = set()   # FR renamed by Kev on 2026-12-15 (was @nanserieuxla), same channel id ; GUIDE-MAISON §0 ; EN renamed « You'd Hate It Here » on 2026-12-14 (was @nahholdupreally)
 SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl',
           'https://www.googleapis.com/auth/yt-analytics.readonly']
 PARIS = ZoneInfo('Europe/Paris')
@@ -251,7 +252,7 @@ def envoyer(eps):
                 if 'video' not in faits:
                     titre, desc, tags = textes(e, n); mp4 = fichier(e, n, '.mp4')
                     body = {'snippet': {'title': titre, 'description': desc, 'tags': tags, 'categoryId': ENTERTAINMENT,
-                                        'defaultLanguage': lang, 'defaultAudioLanguage': lang},
+                                        'defaultLanguage': ISO[lang], 'defaultAudioLanguage': ISO[lang]},
                             'status': {'privacyStatus': 'private', 'publishAt': quand[n].isoformat().replace('+00:00', 'Z'),
                                        'selfDeclaredMadeForKids': False, 'embeddable': True}}
                     req = yt.videos().insert(part='snippet,status', body=body, media_body=MediaFileUpload(str(mp4), chunksize=16 << 20, resumable=True))
@@ -274,7 +275,7 @@ def envoyer(eps):
                         print(f'  {n} : miniature refusée ({x.resp.status}) : noté dans publication.json')
                     sauve_plan(e, p)
                 if 'srt' not in faits:
-                    yt.captions().insert(part='snippet', body={'snippet': {'videoId': v['id'], 'language': lang, 'name': ''}},
+                    yt.captions().insert(part='snippet', body={'snippet': {'videoId': v['id'], 'language': ISO[lang], 'name': ''}},
                                          media_body=MediaFileUpload(str(fichier(e, n, '.srt')), mimetype='application/octet-stream')).execute()
                     faits.append('srt'); sauve_plan(e, p)
             except HttpError as x:
@@ -416,7 +417,7 @@ def essai(lang, long=False):
                                'status': {'privacyStatus': 'private', 'publishAt': quand.isoformat().replace('+00:00', 'Z'), 'selfDeclaredMadeForKids': False}},
                                media_body=MediaFileUpload(str(mp4), resumable=True)).execute()
         vid = r['id']; ok('envoi privé + programmation', f'https://youtu.be/{vid}')
-        try: yt.captions().insert(part='snippet', body={'snippet': {'videoId': vid, 'language': lang, 'name': ''}}, media_body=MediaFileUpload(str(srt), mimetype='application/octet-stream')).execute(); ok('sous-titres .srt')
+        try: yt.captions().insert(part='snippet', body={'snippet': {'videoId': vid, 'language': ISO[lang], 'name': ''}}, media_body=MediaFileUpload(str(srt), mimetype='application/octet-stream')).execute(); ok('sous-titres .srt')
         except HttpError as x: ko('sous-titres .srt', x)
         for i in range(12):
             s = yt.videos().list(part='status,processingDetails', id=vid).execute()['items'][0]
