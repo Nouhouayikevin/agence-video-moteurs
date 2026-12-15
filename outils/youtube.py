@@ -355,7 +355,7 @@ def titre(lang, vid, new):
 def playlist(lang, nom, ids):
     yt = api(lang); verifie_chaine(lang)
     P = [p for p in yt.playlists().list(part='snippet', mine=True, maxResults=50).execute()['items'] if p['snippet']['title'] == nom]
-    pid = P[0]['id'] if P else yt.playlists().insert(part='snippet,status', body={'snippet': {'title': nom, 'defaultLanguage': lang}, 'status': {'privacyStatus': 'public'}}).execute()['id']
+    pid = P[0]['id'] if P else yt.playlists().insert(part='snippet,status', body={'snippet': {'title': nom, 'defaultLanguage': ISO[lang]}, 'status': {'privacyStatus': 'public'}}).execute()['id']
     if not P: print(f'  playlist « {nom} » créée : https://www.youtube.com/playlist?list={pid}')
     import time
     from googleapiclient.errors import HttpError
