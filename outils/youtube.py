@@ -39,7 +39,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machine.charge()   # LIVRABLES
 
 KEYS = Path.home() / '.config' / 'mystudio' / 'youtube'
-CHAINES = {'fr': '@nanserieuxla', 'en': '@youdhateithere'}   # FR GUIDE-MAISON §0 ; EN renamed « You'd Hate It Here » on 2026-12-14 (was @nahholdupreally)
+CHAINES = {'fr': '@nanserieux', 'en': '@youdhateithere'}   # FR renamed by Kev on 2026-12-15 (was @nanserieuxla), same channel id ; GUIDE-MAISON §0 ; EN renamed « You'd Hate It Here » on 2026-12-14 (was @nahholdupreally)
 SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl',
           'https://www.googleapis.com/auth/yt-analytics.readonly']
 PARIS = ZoneInfo('Europe/Paris')
