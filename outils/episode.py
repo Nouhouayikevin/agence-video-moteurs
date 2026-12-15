@@ -11,7 +11,7 @@ import os, re, sys
 def trouve(d='.'):
     p = os.path.realpath(d)
     while p != '/':
-        m = re.search(r'/[a-z_]+/(fr|en)/episodes/(([A-Z]\d{3})-[^/]+)(/(LSO\d))?$', p)   # any channel folder (nan_serieux, nahholdupreally…)
+        m = re.search(r'/[a-z_]+/(fr|en)/episodes/(([A-Z]\d{3})-[^/]+)(/(LSO\d))?$', p)   # any channel folder (nan_serieux, youdhateithere…)
         if m:
             langue, slug, code, _, lso = m.groups()
             long_ = p[:m.start(4)] if lso else p

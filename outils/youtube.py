@@ -25,7 +25,7 @@
     outils/youtube.py essai fr|en [long]          # A-to-Z test (vertical Short, or 16:9 with « long »): a 3 s video « TEST MyStudio » uploaded private + scheduled, thumbnail, .srt,
                                                   # read back, added to a playlist, then deleted (only videos titled « TEST MyStudio… » can be deleted)
 
-<ep> = an episode folder (nan_serieux/fr/episodes/L009-… ; the EN channel lives in nahholdupreally/en/episodes/, paused). The channel comes from the path (/fr/ or /en/).
+<ep> = an episode folder (nan_serieux/fr/episodes/L009-… ; the EN channel lives in youdhateithere/en/episodes/, paused). The channel comes from the path (/fr/ or /en/).
 Files: the deliverables arranged by outils/livrer.py (LIVRABLES of the machine, else the episode); texts from 09-export/<name>-textes.md.
 Keys: ~/.config/mystudio/youtube/client.json (OAuth desktop client, from Google Cloud) and <fr|en>.json (tokens). Never in Git.
 Setup and lessons: INSTALLATION.md « YouTube ». Quota: a refused request (quota) saves the state; `envoyer` again the next day resumes.
@@ -315,7 +315,7 @@ def effacer(eps):
         print(f'{e.name} : {gain / 1e9:.2f} Go libérés')
 
 
-DOSSIER = {'fr': 'nan_serieux', 'en': 'nahholdupreally'}
+DOSSIER = {'fr': 'nan_serieux', 'en': 'youdhateithere'}
 
 
 def liste(lang):

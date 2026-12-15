@@ -1,6 +1,6 @@
 # MyStudio : règles de confidentialité
 
-MyStudio est l'outil interne des chaînes YouTube « Nan, sérieux ?! » (@nanserieuxla) et « Hold Up, Really?! » (@nahholdupreally). Il n'est pas proposé au public.
+MyStudio est l'outil interne des chaînes YouTube « Nan, sérieux ?! » (@nanserieuxla) et « You'd Hate It Here » (@youdhateithere). Il n'est pas proposé au public.
 
 **Ce qu'il fait** : avec l'accord du propriétaire des chaînes, il envoie et programme nos propres vidéos sur YouTube (titre, description, miniature, sous-titres, playlists) et lit les statistiques de nos propres chaînes (YouTube Data API, YouTube Analytics API, YouTube Reporting API).
 
