@@ -39,7 +39,8 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import machine; machine.charge()   # LIVRABLES
 
 KEYS = Path.home() / '.config' / 'mystudio' / 'youtube'
-CHAINES = {'fr': '@nanserieux', 'en': '@youdhateithere'}   # FR renamed by Kev on 2026-12-15 (was @nanserieuxla), same channel id ; GUIDE-MAISON §0 ; EN renamed « You'd Hate It Here » on 2026-12-14 (was @nahholdupreally)
+CHAINES = {'fr': '@nanserieux', 'en': '@youdhateithere', 'sci': '@nanlascience'}   # sci : « nan (La science) », secondary channel of the same Google account (Kev, 2026-12-15), id UCboxj6zLW_Nx_1f4OXreMJA
+CHAINES_A_CONFIRMER = {'sci'}   # FR renamed by Kev on 2026-12-15 (was @nanserieuxla), same channel id ; GUIDE-MAISON §0 ; EN renamed « You'd Hate It Here » on 2026-12-14 (was @nahholdupreally)
 SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl',
           'https://www.googleapis.com/auth/yt-analytics.readonly']
 PARIS = ZoneInfo('Europe/Paris')
@@ -83,14 +84,15 @@ def chaine(lang):
 
 def verifie_chaine(lang):
     cid, handle, titre = chaine(lang)
-    if handle.lower() != CHAINES[lang].lower():
+    if lang in CHAINES_A_CONFIRMER: print(f'  jeton {lang} : « {titre} » ({handle}) : écrire ce @ dans CHAINES de outils/youtube.py')
+    elif handle.lower() != CHAINES[lang].lower():
         die(f'le jeton {lang} ouvre « {titre} » ({handle}), pas {CHAINES[lang]} : refaire « connexion {lang} » avec le bon compte')
     return cid
 
 
 # ---------- the videos of an episode ----------
 def langue(ep):
-    return 'fr' if '/fr/' in str(ep.resolve()) else 'en' if '/en/' in str(ep.resolve()) else die(f'{ep} : ni /fr/ ni /en/ dans le chemin')
+    return 'sci' if '/nan_serieux_science/' in str(ep.resolve()) else 'fr' if '/fr/' in str(ep.resolve()) else 'en' if '/en/' in str(ep.resolve()) else die(f'{ep} : ni /fr/ ni /en/ dans le chemin')
 
 
 def videos(ep):
@@ -315,7 +317,7 @@ def effacer(eps):
         print(f'{e.name} : {gain / 1e9:.2f} Go libérés')
 
 
-DOSSIER = {'fr': 'nan_serieux', 'en': 'youdhateithere'}
+DOSSIER = {'fr': 'nan_serieux', 'en': 'youdhateithere', 'sci': 'nan_serieux_science'}
 
 
 def liste(lang):
