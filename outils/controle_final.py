@@ -68,12 +68,15 @@ def attendues(ep):
 
 def lourds(ep, x, src, out):
     """--complet, one video: subtitles over texts, 3D physics (in the browser, slow), saved to files."""
-    q = '' if x == 'long' else f'v=1&ext={x}'; size = [] if x == 'long' else ['--size', '1080x1920']
+    vert = ep.name[0] == 'S'   # an original short is vertical (9:16) like the extracts
+    q = ('v=1' if vert else '') if x == 'long' else f'v=1&ext={x}'; size = [] if x == 'long' and not vert else ['--size', '1080x1920']
+    plante = []
     film = str((src if x.startswith('LSO') else ep) / '05-rendu' / 'film')
     for tool, extra in (('soustitres', ['--croise']), ('physique', ['--step', '1'])):
         c, o = run(['node', f'{HERE}/{tool}.mjs', film, *extra, *(['--q', q] if q else []), *size], cwd=LEMO, timeout=7200)
         (out / f'{x}-{tool}.txt').write_text('\n'.join(l for l in o.splitlines() if not re.search(r'waiting|console errors|debug:|note\]', l)))
-    return x
+        if c not in (0, 1): plante.append(f'{x} {tool}')   # 0 clean, 1 something to read ; anything else = the tool crashed : never a silent OK
+    return plante
 
 
 def main():
@@ -106,8 +109,8 @@ def main():
                 res.append(('synchro', [('OK' if c == 0 else 'KO', 'synchro voix/image', o.strip().splitlines()[-1] if o.strip() else '')]))
             c, o = run([sys.executable, f'{HERE}/bandes_tout.py', str(ep), *seul]); (out / 'bandes.txt').write_text(o)
             res.append(('bandes', [('OK' if c == 0 else 'KO', 'bandes et sauts faits (à regarder)', '07-revue-technique/bandes/')]))
-            with ThreadPoolExecutor(2) as P: list(P.map(lambda t: lourds(ep, t[0], t[5], out), T))
-            res.append(('navigateur', [('OK', 'sous-titres/textes et physique 3D mesurés (à lire)', str(out.relative_to(ep)))]))
+            with ThreadPoolExecutor(2) as P: plantes = sum(P.map(lambda t: lourds(ep, t[0], t[5], out), T), [])
+            res.append(('navigateur', [('KO' if plantes else 'OK', 'sous-titres/textes et physique 3D mesurés (à lire)', ('outil planté : ' + ', '.join(plantes)) if plantes else str(out.relative_to(ep)))]))
         ko = sum(s == 'KO' for _, R in res for s, *_ in R); total_ko += ko
         for x, R in res:
             for s, k, d in R:
