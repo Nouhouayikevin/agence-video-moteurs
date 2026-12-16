@@ -5,15 +5,15 @@
 # ///
 """Reads our real YouTube numbers for the watch (VEILLE.md, the Bilan): one video in depth, or the whole channel.
 
-    outils/youtube_stats.py video fr|en <id | code like L009-E1>   # views, watch time, % watched, retention curve, age x sex,
+    outils/youtube_stats.py video fr|en|sci <id | code like L009-E1>   # views, watch time, % watched, retention curve, age x sex,
                                                                     # countries, traffic sources, devices, subscribers, impressions + CTR
-    outils/youtube_stats.py chaine fr|en [--depuis AAAA-MM-JJ]      # one line per video, best first
-    outils/youtube_stats.py portee fr|en                            # impressions and click rate per video (Reporting API)
+    outils/youtube_stats.py chaine fr|en|sci [--depuis AAAA-MM-JJ]      # one line per video, best first
+    outils/youtube_stats.py portee fr|en|sci                            # impressions and click rate per video (Reporting API)
 
 Impressions and click rate only exist in the Reporting API (reach reports, since 2026-01-15): the first `portee` creates the daily
 report job; YouTube fills it within ~48 h (with past days), then every day. Age, sex and country are hidden by YouTube below a
 minimum audience: an empty table means « too few viewers », not an error.
-Every result is also saved as JSON in <channel>/veille/brut/<date>/youtube-<fr|en>-<what>.json (fr: nan_serieux, en: youdhateithere). Same login as outils/youtube.py.
+Every result is also saved as JSON in <channel>/veille/brut/<date>/youtube-<fr|en>-<what>.json (fr: nan_serieux, en: youdhateithere, sci: nan_serieux_science). Same login as outils/youtube.py.
 """
 import sys
 if __name__ == '__main__' and {'-h', '--help'} & set(sys.argv[1:]): print(__doc__); raise SystemExit   # help anywhere, nothing run
@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import youtube as Y
 
 REACH = 'channel_reach_basic_a1'
-DOSSIER = {'fr': 'nan_serieux', 'en': 'youdhateithere'}   # each channel its folder
+DOSSIER = {'fr': 'nan_serieux', 'en': 'youdhateithere', 'sci': 'nan_serieux_science'}   # each channel its folder
 BRUT = lambda lang: Path.home() / 'MyStudio' / DOSSIER[lang] / 'veille' / 'brut' / dt.date.today().isoformat()
 
 
