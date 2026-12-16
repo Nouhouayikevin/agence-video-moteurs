@@ -81,3 +81,4 @@ Ajoutés pour L005 (2026-11-15, accord permanent de Kev pour Openverse CC0, lice
 - `grillons.mp3` : « Crickets Night 2 », PhilllChabbb, CC0 1.0, https://freesound.org/people/PhilllChabbb/sounds/245834 (Earshot : réel 0,95 ; « grillons la nuit » fort, z +4,7).
 - `neon.mp3` : « neon sign buzz hum frizzy mono1.flac », kyles, CC0 1.0, https://freesound.org/people/kyles/sounds/637727 (Earshot : réel 0,96 ; « enseigne au néon qui grésille » fort, z +3,6).
 - `radio-reglage.mp3` : « AM Tuning.wav », NobodyYouKnowOf, CC0 1.0, https://freesound.org/people/NobodyYouKnowOf/sounds/261873 (Earshot : réel 0,87 ; « radio qu'on règle entre deux stations » fort, z +6,4 à 2,4-4,8 s).
+- `telephone-sonne.mp3` : sonnerie de vieux téléphone (deux coups), faite avec Earshot (`phone/ring`, modèle appris sur des enregistrements du domaine public), libre d'usage (S002, 2026-12-16).
