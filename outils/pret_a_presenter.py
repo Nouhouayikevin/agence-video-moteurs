@@ -41,7 +41,9 @@ def hook():   # fail closed: any error refuses the send
             if not n.lower().endswith(VID): continue
             m = re.search(r'(?<![A-Za-z0-9])([LFS]\d{3})(?![0-9])', n, re.I)
             if not m: continue   # a video with no episode code is not a deliverable (tests, references)
-            hits = sorted((EPS.resolve() / 'fr' / 'episodes').glob(m.group(1).upper() + '-*'))   # the episode is always found by its code under the studio root, never from the given path
+            ch = re.search(r'/(nan_serieux_science|nan_serieux|youdhateithere)/', str(Path(str(f)).resolve()))   # each channel numbers its own episodes (Kev, 2026-12-16) : the channel comes from the path,
+            root = EPS.parent / (ch.group(1) if ch else 'nan_serieux')   # but the episode is still looked up under the studio root, never taken from the given path
+            hits = sorted((root.resolve() / 'fr' / 'episodes').glob(m.group(1).upper() + '-*'))
             if len(hits) != 1: raise ValueError(f'vidéo {n} : épisode {m.group(1).upper()} introuvable ou ambigu')
             ep = hits[0]
             eps[str(ep)] = ep
