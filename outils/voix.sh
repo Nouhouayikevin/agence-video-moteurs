@@ -7,7 +7,7 @@
 #   bash ~/MyStudio/outils/voix.sh gen [a b | x]     seulement générer (toutes ; a..b ; x = les accroches x1–x6) ; une phrase déjà faite n'est pas refaite
 #   bash ~/MyStudio/outils/voix.sh controle [a b | x] whisper sur ces phrases → 03-voix/controle.txt (les autres lignes gardées), puis le tri
 #   bash ~/MyStudio/outils/voix.sh refaire 012 087   efface ces phrases et les régénère avec la graine suivante (seeds.txt), puis les recontrôle
-# Entrées : 03-voix/phrases/NNN.txt (faites par phrases.py ou outils/phrases_court.py), 03-voix/seeds.txt facultatif (« 007 43 »).
+# Entrées : 03-voix/phrases/NNN.txt (faites par phrases.py ou outils/phrases_court.py), 03-voix/seeds.txt facultatif (« 007 43 »), 03-voix/locuteurs.txt facultatif (« 002 theo » : profil VOIX_PROFIL_THEO).
 # Sortie du tri : 03-voix/A-REECOUTER.txt (numéro, raison, entendu, attendu) ; vide = rien à réécouter.
 # Garde intégrée (Kev, 2026-12-08, testée : VoiceStudio fermé → relancé ; 3 phrases lentes → redémarré, phrase suivante faite) : rythme normal VOIX_S_PAR_PHRASE de machines/<hostname>.env ;
 #   phrase en échec ou > VOIX_MAX_S → redémarrage + même phrase refaite ; 3 phrases de suite > 2× le normal → redémarrage ; 503 = modèle qui charge : attente ; modèle hors carte → redémarrage ; rythme réel au journal toutes les 20 phrases.
@@ -51,17 +51,18 @@ gen() {
     n=$(basename "$f" .txt); garde "$n" || continue
     out="phrases/$n.wav"; [ -s "$out" ] && continue
     seed=$(awk -v n="$n" '$1 == n {print $2}' seeds.txt 2>/dev/null || true); seed=${seed:-42}   # no seeds.txt on a new episode: graine 42 (2026-12-08 : set -e killed the run silently here)
-    echo "$(date +%H:%M) $CODE $n (graine $seed)"
+    local P=$PROFIL; grep -q "^$n theo" locuteurs.txt 2>/dev/null && P=${VOIX_PROFIL_THEO:?profil de Théo absent de machines/$(hostname).env}   # série « Attends, quoi ? » : les répliques de Théo (phrases_court.py)
+    echo "$(date +%H:%M) $CODE $n (graine $seed$( [ "$P" = "$PROFIL" ] || echo ", Théo"))"
     local code essai t0 dt
     for essai in 1 2; do
       t0=$(date +%s)
       code=$(curl -s -m "$MAXS" -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
-        -F profile_id=$PROFIL -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
+        -F profile_id=$P -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
       dt=$(( $(date +%s) - t0 ))
       local w=0; while [ "$code" = 503 ] && [ "$w" -lt 30 ]; do   # 503 = busy, the model still loading (just after a start): wait, never restart for it (≤ 5 min)
         sleep 10; w=$((w + 1)); t0=$(date +%s)
         code=$(curl -s -m "$MAXS" -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
-          -F profile_id=$PROFIL -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
+          -F profile_id=$P -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
         dt=$(( $(date +%s) - t0 )); done
       if [ "$code" = 200 ] && file "$out.part" | grep -q WAVE; then mv "$out.part" "$out"; fait=$((fait + 1)); break; fi
       rm -f "$out.part"
