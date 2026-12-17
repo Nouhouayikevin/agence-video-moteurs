@@ -21,9 +21,12 @@ assert [fr(x) for x in (80, 183, 1957, 1984, 5700, 12262, 15000)] == ['quatre-vi
 
 def spoken(s):
     s = re.sub(r'(\d) (\d{3})\b', r'\1\2', s)                       # 12 262 → 12262
+    s = re.sub(r'(?<!\w)[−-](?=\d)', 'moins ', s)                           # −18 → moins 18 (a temperature ; never a hyphen between words)
     s = s.replace('années 70', 'années soixante-dix').replace('années 80', 'années quatre-vingt').replace('années 90', 'années quatre-vingt-dix')
     s = s.replace(' %', ' pour cent').replace('Ouralmach-15000', 'Ouralmach quinze-mille')
     s = re.sub(r'(\d+),(\d+)', lambda m: fr(int(m.group(1))) + ' virgule ' + fr(int(m.group(2))), s)
     return re.sub(r'\d+', lambda m: fr(int(m.group())), s)
 assert spoken('12 262 mètres, 0,2 % et 14,4 km') == 'douze-mille-deux-cent-soixante-deux mètres, zéro virgule deux pour cent et quatorze virgule quatre km'
 
+assert spoken('Ton congélateur, c\'est −18. Ici : −89,2 degrés.') == 'Ton congélateur, c\'est moins dix-huit. Ici : moins quatre-vingt-neuf virgule deux degrés.'
+assert spoken('le 2026-12-17, LSO-2 et −5') == 'le deux-mille-vingt-six-douze-dix-sept, LSO-deux et moins cinq'
