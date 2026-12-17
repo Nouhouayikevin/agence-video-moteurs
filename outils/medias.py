@@ -44,7 +44,10 @@ def get(r, d, ep):
     if r['type'].startswith('image'):
         ext = os.path.splitext(r['url'].split('?')[0])[1] or '.jpg'
         req = urllib.request.Request(r['url'], headers={'User-Agent': 'Mozilla/5.0'})
-        open(os.path.join(d, r['id'] + ext), 'wb').write(urllib.request.urlopen(req, timeout=60).read())
+        resp = urllib.request.urlopen(req, timeout=60); data = resp.read()
+        if not resp.headers.get('Content-Type', '').startswith('image/'):   # a web page saved as .jpg passed as « 0 échec » (2026-12-17) : refuse it
+            print(f"pas une image ({resp.headers.get('Content-Type')}) : donner le lien du fichier lui-même :", r['url']); return 1
+        open(os.path.join(d, r['id'] + ext), 'wb').write(data)
         return 0
     # direct links first : with HLS, --download-sections reads the whole video (2026-11-24 : 20 min for 22 s, a clip without picture).
     # (2026-12-05) this comment used to sit in the middle of the list : it swallowed the comma and '--merge-output-format', 'mp4' (PRODUCTION.md,
