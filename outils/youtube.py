@@ -117,9 +117,10 @@ def dossiers(ep):
 
 def fichier(ep, nom, suffix):
     for d in dossiers(ep):
-        if suffix == '.mp4' and '-' not in nom:   # long / S: <CODE>/<CODE>-slug.mp4
-            hits = [p for p in (d / nom).glob(f'{nom}-*.mp4') if 'telephone' not in p.name] if (d / nom).is_dir() else []
-        else:
+        hits = []
+        if suffix in ('.mp4', '.srt') and '-' not in nom and (d / nom).is_dir():   # long / S: <CODE>/<CODE>-slug.mp4 and .srt
+            hits = [p for p in (d / nom).glob(f'{nom}-*{suffix}') if 'telephone' not in p.name]
+        if not hits and not (suffix == '.mp4' and '-' not in nom):
             hits = [p for p in d.rglob(f'{nom}{suffix}') if 'telephone' not in p.name]
         if hits: return max(hits, key=lambda p: p.stat().st_mtime)
     return None

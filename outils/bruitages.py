@@ -29,6 +29,8 @@ def bed(name, f, a, b, shots, g, eq=None):
     return [dict(name=f'am.{name}.{n}', file=BANK + f, src_start=a, src_end=b, at=B(n), until=F(n), fade_in=.6, fade_out=.6, gain_db=g, width=.9, **({'eq': eq} if eq else {})) for n in shots]
 amb = []
 exec(compile(open('06-son/bruitages_sujet.py', encoding='utf-8').read(), '06-son/bruitages_sujet.py', 'exec'))   # S, the c() cues, the amb beds
+# vent.mp3 whistles on a held note (Kev, 2026-11-13 on L004, again 2026-12-22 on L002): refused here, the lesson in LICENCES.md was not enough
+if any('/vent.mp3' in '/' + f for f in [v[0] for v in S.values()] + [a['file'] for a in amb]): sys.exit("ERREUR : vent.mp3 siffle (note tenue vers 500-860 Hz) : prendre vent-neige.mp3")
 # a sound stops with its shot (Kev, 2026-11-17): a cue whose sample would run past its shot gets a trimmed copy (fade 0.15 s)
 SHOT_END = lambda t: next((p['fin'] for p in D['plans'] if p['debut'] - 1e-6 <= t < p['fin']), D['duree_finale'])
 for i, (t, s0, g, p) in enumerate(CUES):
