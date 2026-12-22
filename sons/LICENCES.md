@@ -82,3 +82,5 @@ Ajoutés pour L005 (2026-11-15, accord permanent de Kev pour Openverse CC0, lice
 - `neon.mp3` : « neon sign buzz hum frizzy mono1.flac », kyles, CC0 1.0, https://freesound.org/people/kyles/sounds/637727 (Earshot : réel 0,96 ; « enseigne au néon qui grésille » fort, z +3,6).
 - `radio-reglage.mp3` : « AM Tuning.wav », NobodyYouKnowOf, CC0 1.0, https://freesound.org/people/NobodyYouKnowOf/sounds/261873 (Earshot : réel 0,87 ; « radio qu'on règle entre deux stations » fort, z +6,4 à 2,4-4,8 s).
 - `telephone-sonne.mp3` : sonnerie de vieux téléphone (deux coups), faite avec Earshot (`phone/ring`, modèle appris sur des enregistrements du domaine public), libre d'usage (S002, 2026-12-16).
+- `pelle-terre.mp3` : « Digging a Hole and Shovelling Soil/Dirt », Ali_6868, CC0 1.0, https://freesound.org/people/Ali_6868/sounds/384361 (Earshot : « creuser la terre » fort, z +4,7 ; science L001, 2026-12-22).
+- `volcan.mp3` : « Volcano.wav », morganpurkis, CC0 1.0, https://freesound.org/people/morganpurkis/sounds/385098 (Earshot : grondement grave, « Eruption » reconnu, z +2,5 ; science L001, 2026-12-22).

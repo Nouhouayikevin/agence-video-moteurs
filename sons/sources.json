@@ -876,5 +876,23 @@
   "banque": "radio-reglage.mp3",
   "p_real": 0.87,
   "ajout": "L007, 2026-12-06 (Openverse)"
+ },
+ "pelle-terre": {
+  "fichier": "pelle-terre.mp3",
+  "titre": "Digging a Hole and Shovelling Soil/Dirt",
+  "auteur": "Ali_6868",
+  "licence": "cc0",
+  "source": "https://freesound.org/people/Ali_6868/sounds/384361",
+  "banque": "pelle-terre.mp3",
+  "ajout": "science L001, 2026-12-22 (Openverse)"
+ },
+ "volcan": {
+  "fichier": "volcan.mp3",
+  "titre": "Volcano.wav",
+  "auteur": "morganpurkis",
+  "licence": "cc0",
+  "source": "https://freesound.org/people/morganpurkis/sounds/385098",
+  "banque": "volcan.mp3",
+  "ajout": "science L001, 2026-12-22 (Openverse)"
  }
 }

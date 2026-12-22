@@ -57,6 +57,8 @@ def main(argv=None):
     fmt = x.format or {'L': 'longue', 'S': 'short', 'F': 'film'}[x.code[0]]
     nom = f'{x.code}-{x.slug}'
     sys.path.insert(0, O); import duree; L = [l for l in ('fr', 'en') if l in duree.langues(x.chaine)] if os.path.exists(f'{duree.AGENCE}/{x.chaine}/formats.toml') else ['fr', 'en']   # only the channel's active languages
+    try: nlso = duree.table(x.chaine)[fmt].get('lso', 4)   # formats.toml « lso = 0 » (science) : no empty LSO folders
+    except (OSError, KeyError, SystemExit): nlso = 4
     dirs = [f'{x.racine}/{x.chaine}/{l}/episodes/{nom}' for l in L]
     for d in dirs:
         if os.path.exists(d): sys.exit(f'ERREUR : {d} existe déjà (rien n\'est écrasé)')
@@ -68,7 +70,7 @@ def main(argv=None):
     for d, l in zip(dirs, L):
         for e in ETAPES: os.makedirs(f'{d}/{e}')
         if fmt != 'short':
-            for n in range(1, 5):
+            for n in range(1, nlso + 1):
                 for e in ETAPES: os.makedirs(f'{d}/LSO{n}/{e}')
         open(f'{d}/ETAT.md', 'w').write(f"""# {nom} — ETAT
 Format : {fmt} · Langue : {l} · Durée : {duree[0] if duree else '?'}
@@ -81,7 +83,7 @@ Créé le {jour} par `outils/nouvel_episode.py`.
         if fmt != 'short':
             import shutil
             for a, b in GAB.items(): shutil.copy(f'{O}/{a}', f'{d}/{b}')
-            for n in range(1, 5):
+            for n in range(1, nlso + 1):
                 for a, b in GAB_LSO.items(): shutil.copy(f'{O}/{a}', f'{d}/LSO{n}/{b}')
             if l == 'fr' and os.path.isdir(f'{STUDIO}/{x.chaine}/style-pixel'): film(d, x.chaine, nom, fmt)   # a channel without the pixel engines (science: style-3d/, copied by its own build) starts with an empty film
         open(f'{d}/07-revue-technique/CHECKLIST.md', 'w').write(f'# {nom} ({l.upper()}) — checklist de fin (copiée de PRODUCTION.md le {jour})\n\n```\n{ck}```\n')
