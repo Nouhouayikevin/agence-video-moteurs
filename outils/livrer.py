@@ -126,6 +126,8 @@ def check(ep, code):
             need(d / f'{stem}-miniature-2.jpg', '2e miniature (test YouTube, PRODUCTION.md étape 9)')
         need(d / f'{stem}-textes.md', 'fichier de textes')
     n_ext, n_lso = (8, 2) if code.startswith('F') else (6, 4) if code.startswith('L') and int(code[1:]) >= 4 else (2, 0)   # film: plan 8-2-2 (Kev, 2026-11-20)   # plan 6-4-4 from L004 (Kev, 2026-11-10); L001-L003 keep their 2 extracts, no LSO
+    if code[0] == 'L' and 'episodes' in ep.parts:   # a channel may ask for fewer extracts and LSO ([longue] extraits / lso of its formats.toml)
+        lg = duree.table(ep.parts[ep.parts.index('episodes') - 2])['longue']; n_ext, n_lso = lg.get('extraits', n_ext), lg.get('lso', n_lso)
     if code[0] in 'LF' and len(ext) < n_ext:
         missing.append(f'extraits : {len(ext)} trouvés, {n_ext} attendus')
     if code[0] in 'LF' and len(lso) < n_lso:

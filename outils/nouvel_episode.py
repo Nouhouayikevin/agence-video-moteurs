@@ -83,7 +83,7 @@ Créé le {jour} par `outils/nouvel_episode.py`.
             for a, b in GAB.items(): shutil.copy(f'{O}/{a}', f'{d}/{b}')
             for n in range(1, 5):
                 for a, b in GAB_LSO.items(): shutil.copy(f'{O}/{a}', f'{d}/LSO{n}/{b}')
-            if l == 'fr': film(d, x.chaine, nom, fmt)
+            if l == 'fr' and os.path.isdir(f'{STUDIO}/{x.chaine}/style-pixel'): film(d, x.chaine, nom, fmt)   # a channel without the pixel engines (science: style-3d/, copied by its own build) starts with an empty film
         open(f'{d}/07-revue-technique/CHECKLIST.md', 'w').write(f'# {nom} ({l.upper()}) — checklist de fin (copiée de PRODUCTION.md le {jour})\n\n```\n{ck}```\n')
     for d in dirs: print(d)
     return dirs
