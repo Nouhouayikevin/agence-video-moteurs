@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """duree.py : durée et part de style de chaque format, par chaîne (~/MyStudio/<chaîne>/formats.toml, Kev 2026-12-05).
-    python3 outils/duree.py longue                       # étape 0 : tire la durée visée AU HASARD dans l'intervalle (+ mots à écrire en FR et en EN)
-    python3 outils/duree.py --liste                      # les intervalles et les parts de style
-    python3 outils/duree.py --verifier extrait F002-E1.mp4   # (ou un nombre de secondes) : OK, ou REFUS et code 1 : bornes strictes
+    python3 outils/duree.py longue                       # étape 0 : le maximum et les mots qui vont avec (min = 0 : aucun minimum, la matière décide)
+    python3 outils/duree.py --liste                      # les durées et les parts de style
+    python3 outils/duree.py --verifier extrait F002-E1.mp4   # (ou un nombre de secondes) : OK, ou REFUS et code 1
 Chaîne : --chaine <dossier> (défaut : nan_serieux). Formats : short, lso, extrait, longue, film.
 """
-import os, random, subprocess, sys, tomllib
+import os, subprocess, sys, tomllib
 
 AGENCE = os.path.expanduser('~/MyStudio')
 FORMATS = ('short', 'lso', 'extrait', 'longue', 'film')
@@ -47,10 +47,9 @@ def secondes(x):
     return float(x)
 
 
-def tirer(fmt, chaine='nan_serieux'):
-    """The target, at random in the interval, kept 5 % away from each bound (the voice never lands to the second)."""
-    a, b = intervalle(fmt, chaine); m = (b - a) * .05
-    return random.uniform(a + m, b - m)
+def bornes(fmt, chaine='nan_serieux'):
+    a, b = intervalle(fmt, chaine)
+    return f'{mmss(a)} à {mmss(b)}' if a else f'{mmss(b)} au plus, sans minimum'
 
 
 if __name__ == '__main__':
@@ -61,13 +60,12 @@ if __name__ == '__main__':
         print(__doc__); sys.exit(0)
     if a[0] == '--liste':
         for k in FORMATS:
-            lo, hi = intervalle(k, ch); print(f'{k:8} {mmss(lo)} à {mmss(hi)} · notre style ≥ {style_min(k, ch):.0%}')
+            print(f'{k:8} {bornes(k, ch)} · notre style ≥ {style_min(k, ch):.0%}')
     elif a[0] == '--verifier':
-        fmt, x = a[1], a[2]; s = secondes(x); lo, hi = intervalle(fmt, ch)
-        ok = lo <= s <= hi
-        print(f"{'OK' if ok else 'REFUS'} : {x} dure {mmss(s)} ({s:.1f} s), {fmt} = {mmss(lo)} à {mmss(hi)} ({ch}/formats.toml)")
+        fmt, x = a[1], a[2]; s = secondes(x); ok = dans(fmt, s, ch)
+        print(f"{'OK' if ok else 'REFUS'} : {x} dure {mmss(s)} ({s:.1f} s), {fmt} = {bornes(fmt, ch)} ({ch}/formats.toml)")
         sys.exit(0 if ok else 1)
     else:
-        fmt = a[0]; s = tirer(fmt, ch); d = table(ch)['debit']; lo, hi = intervalle(fmt, ch)
-        print(f'{fmt} : durée visée {mmss(s)} (intervalle {mmss(lo)} à {mmss(hi)}, {ch}/formats.toml)')
-        print('  texte de la voix : ' + ', '.join(f'~{round(s / 60 * d[l])} mots en {l.upper()}' for l in langues(ch)) + ' (à noter dans ETAT.md : « Durée visée »)')   # the channel's own languages
+        fmt = a[0]; hi = intervalle(fmt, ch)[1]; d = table(ch)['debit']
+        print(f'{fmt} : {bornes(fmt, ch)} ; la matière décide ({ch}/formats.toml)')
+        print('  au maximum : ' + ', '.join(f'~{round(hi / 60 * d[l])} mots en {l.upper()}' for l in langues(ch)) + ' (PRODUCTION.md, « La durée sert la qualité »)')

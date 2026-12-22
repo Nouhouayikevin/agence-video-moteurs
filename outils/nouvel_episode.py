@@ -1,5 +1,5 @@
 """Crée un épisode prêt à travailler, FR et EN (PRODUCTION.md, « Le dossier d'un épisode ») : dossiers d'étape, LSO1–4 pour une longue,
-ETAT.md, 07-revue-technique/CHECKLIST.md (copiée du bloc « À COPIER » de PRODUCTION.md) et la durée visée tirée par outils/duree.py.
+ETAT.md, 07-revue-technique/CHECKLIST.md (copiée du bloc « À COPIER » de PRODUCTION.md) et la durée maximum lue par outils/duree.py.
     python3 ~/MyStudio/outils/nouvel_episode.py L008 slug-du-sujet [--chaine nan_serieux] [--format longue|short|film]
 Refuse si le dossier existe déjà (jamais écraser un épisode). Les scripts des étapes sont les outils communs (outils/LISEZMOI.md) :
 on ne recopie rien d'un ancien épisode (Kev, 2026-12-13 : aucune vidéo ne sert de modèle). Longue et film : l'épisode reçoit les gabarits
@@ -71,7 +71,7 @@ def main(argv=None):
             for n in range(1, 5):
                 for e in ETAPES: os.makedirs(f'{d}/LSO{n}/{e}')
         open(f'{d}/ETAT.md', 'w').write(f"""# {nom} — ETAT
-Format : {fmt} · Langue : {l} · Durée visée : {duree[0] if duree else '?'}
+Format : {fmt} · Langue : {l} · Durée : {duree[0] if duree else '?'}
 Créé le {jour} par `outils/nouvel_episode.py`.
 Étape en cours : **0 Sujet**
 
