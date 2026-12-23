@@ -35,6 +35,9 @@ vs_restart() {   # $1 = why. Only where VoiceStudio is a Windows program on this
   (cd /mnt/c && timeout 30 powershell.exe -NoProfile -Command "Start-Process -FilePath '$VOIX_EXE'" </dev/null >/dev/null 2>&1) || true   # cmd.exe « start » never gave the hand back (2026-12-08)
   local i; for i in $(seq 1 60); do curl -s -m 3 -o /dev/null "$URL" && { sleep 5; return 0; }; sleep 3; done
   echo "ERREUR : VoiceStudio ne revient pas après le redémarrage"; exit 1; }
+vite() {   # Windows starves VoiceStudio in the background (2026-12-23 : 59 s for 9 words, card at 5 % ; 6 s after this) : priority up, once the model is loaded. Never blocks the voice
+  command -v powershell.exe >/dev/null || return 0
+  (cd /mnt/c && timeout 30 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$O/voix_vite.ps1")" </dev/null 2>/dev/null | tr -d '\r') || true; }
 gpu_ok() {   # the voice model is on the graphics card (WSL sees the card's memory) ; no nvidia-smi = nothing to check
   local s=/usr/lib/wsl/lib/nvidia-smi m; [ -x "$s" ] || return 0
   m=$("$s" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1); [ "${m:-0}" -ge 3000 ]; }
@@ -70,6 +73,7 @@ gen() {
     done
     if [ -s "$out" ]; then
       tot=$((tot + dt)); nb=$((nb + 1))
+      { [ "$nb" = 1 ] || [ "$dt" -gt "$LENT" ]; } && vite
       [ "$nb" = 1 ] && ! gpu_ok && vs_restart "le modèle n'est pas sur la carte graphique (moins de 3 Go utilisés)"
       if [ "$dt" -gt "$LENT" ]; then lents=$((lents + 1)); else lents=0; fi
       [ "$lents" -ge 3 ] && { vs_restart "3 phrases de suite au-delà de $LENT s (normal : $NORM s)"; lents=0; }
