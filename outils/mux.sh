@@ -15,7 +15,8 @@ J=$(ffmpeg -hide_banner -i "$M" -af loudnorm=I=-14:TP=-1:LRA=11:print_format=jso
 g() { echo "$J" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
 AF="loudnorm=I=-14:TP=-1:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true,aresample=192000,alimiter=limit=0.79:attack=1:release=60:level=false,aresample=48000"
 ffmpeg -v error -y -i "$I" -i "$M" -map 0:v -map 1:a -c:v copy -af "$AF" -c:a aac -b:a 256k -shortest 06-son/$CODE-v1.mp4
-ffmpeg -v error -y -i 06-son/$CODE-v1.mp4 -vf scale=1280:720:flags=neighbor -c:v libx264 -preset veryfast -b:v 300k -maxrate 420k -bufsize 840k \
+T=1280:720; R="-b:v 300k -maxrate 420k -bufsize 840k"; [ "$(ffprobe -v error -select_streams v -show_entries stream=height -of csv=p=0 "$I")" = 1920 ] && { T=720:1280; R="-b:v 1300k -maxrate 1800k -bufsize 3600k"; }   # un short est vertical et court
+ffmpeg -v error -y -i 06-son/$CODE-v1.mp4 -vf scale=$T:flags=$([ $T = 720:1280 ] && echo area || echo neighbor) -c:v libx264 -preset veryfast $R \
   -c:a aac -b:a 96k 06-son/$CODE-v1-telephone.mp4
 ffmpeg -hide_banner -i 06-son/$CODE-v1.mp4 -af ebur128=peak=true -f null - 2>&1 | grep -A12 Summary | grep -E "I:|Peak:"
 ls -la 06-son/$CODE-v1.mp4 06-son/$CODE-v1-telephone.mp4
