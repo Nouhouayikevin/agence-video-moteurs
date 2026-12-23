@@ -9,7 +9,7 @@ Ce qui est propre au sujet vit dans l'épisode, 03-voix/voix_sujet.py (gabarit :
   JEU_LSO {n: {début de phrase: '[tag] '}}
 FR : nombres écrits en toutes lettres (nombres_fr.py). EN : nombres gardés en chiffres, sigles avec des points (VOIX.md « Voix maison EN »).
 Chaîne avec [voix] dans formats.toml : phrases liées regroupées, une ligne de voix-off.md = un paragraphe (voix_groupes.py).
-Refuse : un morceau de PONCT absent du texte, un tag de JEU qui ne trouve pas sa phrase, trop de jeu, pas 6 accroches.
+Refuse : un morceau de PONCT absent du texte, un tag de JEU qui ne trouve pas sa phrase, trop de jeu, une section d'accroches qui n'en a pas 6 (sans la section : longue sans extraits).
 """
 import os, re, runpy, sys
 if any(a in ('-h', '--help') for a in sys.argv[1:]): print(__doc__); sys.exit(0)
@@ -61,11 +61,11 @@ def write(folder, paras, jeu):
 
 src = open('02-script/voix-off.md', encoding='utf-8').read()
 A, X = ('## Accroche\n', '## Accroches des 6') if FR else ('## Hook\n', '## Extract hooks')
-assert A in src and X in src, f'02-script/voix-off.md doit avoir « {A.strip()} » puis « {X} »'
-body, extra = src.split(A)[1].split(X)
+assert A in src, f'02-script/voix-off.md doit avoir « {A.strip()} »'
+body, _, extra = src.split(A)[1].partition(X)   # no hooks section = a long without extracts
 assert all(a in body for a, _ in PONCT), f'PONCT absent du texte : {[a for a, _ in PONCT if a not in body]}'
 write('03-voix', phrases(body), JEU)
-xs = re.findall(r'^(x\d) ?: (.+)$', extra, re.M); assert len(xs) == 6, f'6 accroches x1–x6 attendues, trouvé {len(xs)}'
+xs = re.findall(r'^(x\d) ?: (.+)$', extra, re.M); assert len(xs) == (6 if extra else 0), f'6 accroches x1–x6 attendues, trouvé {len(xs)}'
 for k, line in xs:
     open(f'03-voix/phrases/{k}.txt', 'w', encoding='utf-8').write(say(line.strip()) + '\n')
 T0, T1 = ('## Le texte', '## Les plans') if FR else ('## Text', '## Plans')
