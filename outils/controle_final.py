@@ -33,7 +33,7 @@ def probe(f, *a):
 def video_ok(name, fmt, m, srt, mini):
     """All fast checks of one finished video -> list of (OK/KO, check, detail)."""
     R = []; add = lambda ok, k, d='': R.append(('OK' if ok else 'KO', k, d))
-    c, o = run([sys.executable, f'{HERE}/duree.py', '--verifier', fmt, str(m)]); add(c == 0, 'durée du format', o.strip().splitlines()[-1] if o.strip() else '')
+    c, o = run([sys.executable, f'{HERE}/duree.py', '--verifier', fmt, str(m), '--chaine', next((x for x in Path(m).parts if os.path.exists(f'{STUDIO}/{x}/formats.toml')), 'nan_serieux')]); add(c == 0, 'durée du format', o.strip().splitlines()[-1] if o.strip() else '')
     dv = probe(m, '-select_streams', 'v:0', '-show_entries', 'stream=duration')
     da = probe(m, '-select_streams', 'a:0', '-show_entries', 'stream=duration')
     add(da > 0 and abs(dv - da) < .25, 'image et son de même durée (±0,25 s : le son AAC dépasse toujours un peu)', f'image {dv:.2f} s, son {da:.2f} s')
