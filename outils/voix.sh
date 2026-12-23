@@ -22,6 +22,8 @@ ls "$V"/phrases/*.txt >/dev/null 2>&1 || { echo "ERREUR : aucune phrase .txt dan
 cd "$V"
 if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR absent de machines/$(hostname).env}; EXTRA=(-F guidance_scale=2.8 -F num_step=20)
 else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(-F num_step=20); fi
+if [ -s voix-reglage.json ]; then   # a channel with its own [voix] (voix_groupes.py) : its effect, 24-bit files
+  EFFET=$(python3 -I -c "import json; print(json.load(open('voix-reglage.json'))['effet'])") || exit 1; EXTRA+=(-F effect_preset="$EFFET" -F wav_bits=24); fi
 URL=${VOIX_URL:-http://127.0.0.1:3900}
 NORM=${VOIX_S_PAR_PHRASE:-26}; MAXS=${VOIX_MAX_S:-150}; LENT=$((NORM * 2))   # the normal rate of this PC (machines/<hostname>.env) ; the guard below
 
@@ -50,6 +52,8 @@ gen() {
   A=${1:-tout}; B=${2:-$A}
   curl -s -m 5 -o /dev/null "$URL" || vs_restart "VoiceStudio ne répond pas sur $URL"   # closed or crashed: started again (fermer les jeux : ~5 Go de carte)
   local n out seed fait=0 tot=0 nb=0 lents=0
+  ( for _ in 1 2 3 4 5 6; do sleep 15; vite; done ) >/dev/null 2>&1 &   # the model loads on the first sentence (~1 min) : raised as soon as it is there, not after it
+  local AVITE=$!
   for f in phrases/*.txt; do
     n=$(basename "$f" .txt); garde "$n" || continue
     out="phrases/$n.wav"; [ -s "$out" ] && continue
@@ -80,6 +84,7 @@ gen() {
       [ $((nb % 20)) = 0 ] && echo "$(date +%H:%M) rythme : $((tot / nb)) s par phrase en moyenne (normal sur ce PC : $NORM s)"
     fi
   done
+  kill "$AVITE" 2>/dev/null || true
   echo "$(date +%H:%M) $CODE : $fait phrase(s) générée(s)$( [ "$nb" -gt 0 ] && echo " ; $((tot / nb)) s par phrase (normal : $NORM s)")"
 }
 

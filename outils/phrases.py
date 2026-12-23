@@ -8,18 +8,20 @@ Ce qui est propre au sujet vit dans l'épisode, 03-voix/voix_sujet.py (gabarit :
   JEU     {début de phrase: '[tag] '}     — une phrase sur cinq au plus, jamais de chuchotement ni de consigne entre parenthèses
   JEU_LSO {n: {début de phrase: '[tag] '}}
 FR : nombres écrits en toutes lettres (nombres_fr.py). EN : nombres gardés en chiffres, sigles avec des points (VOIX.md « Voix maison EN »).
+Chaîne avec [voix] dans formats.toml : phrases liées regroupées, une ligne de voix-off.md = un paragraphe (voix_groupes.py).
 Refuse : un morceau de PONCT absent du texte, un tag de JEU qui ne trouve pas sa phrase, trop de jeu, pas 6 accroches.
 """
 import os, re, runpy, sys
 if any(a in ('-h', '--help') for a in sys.argv[1:]): print(__doc__); sys.exit(0)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import episode
+import episode, voix_groupes
 from nombres_fr import spoken
 
 e = episode.trouve()
 if e['LSO'] == '1': sys.exit('ERREUR : lancer depuis le dossier de l\'épisode (pas d\'un LSO) : il fait la longue et ses LSO')
 os.chdir(e['EP'])
 FR = e['LANGUE'] == 'fr'
+R = voix_groupes.reglage(e['EP'])   # [voix] of the channel: linked sentences sent together
 d = runpy.run_path('03-voix/voix_sujet.py') if os.path.exists('03-voix/voix_sujet.py') else {}
 PONCT, SAY, JEU, JEU_LSO = d.get('PONCT', []), d.get('SAY', {}), d.get('JEU', {}), d.get('JEU_LSO', {})
 SPLIT = r'(?<=[.?!…»])\s+(?=[A-ZÀÂÉÈÊÎÔÙ0-9«])' if FR else r'(?<=[.?!…"])\s+(?=[A-Z0-9"])'
@@ -30,7 +32,7 @@ def phrases(text):
     for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith(('#', '|', '>', '-', '*')): continue
-        out += [x for x in re.split(SPLIT, line) if x]
+        out.append([x for x in re.split(SPLIT, line) if x])   # one list per line = one paragraph
     return out
 
 
@@ -40,18 +42,21 @@ def say(x):
     return spoken(x) if FR else x
 
 
-def write(folder, sent, jeu):
+def write(folder, paras, jeu):
     os.makedirs(f'{folder}/phrases', exist_ok=True)
-    used = set(); lines = []
-    for i, x in enumerate(sent, 1):
+    used = set(); dits = []; sent = [x for p in paras for x in p]
+    for x in sent:
         k = next((k for k in jeu if x.startswith(k)), None)
         if k: used.add(k)
-        t = (jeu[k] if k else '') + say(x); lines.append(t)
+        t = (jeu[k] if k else '') + say(x); dits.append(t)
+    it = iter(dits); lines, ouvre = voix_groupes.grouper([[next(it) for _ in p] for p in paras], R)
+    voix_groupes.ecrire(folder, R, ouvre)
+    for i, t in enumerate(lines, 1):
         open(f'{folder}/phrases/{i:03d}.txt', 'w', encoding='utf-8').write(t + '\n')
     open(f'{folder}/texte-envoye.txt', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     assert not set(jeu) - used, f'jeu sans phrase : {set(jeu) - used}'
     assert len(used) * 5 <= len(sent) + 4, 'trop de jeu (une phrase sur cinq au plus)'
-    print(folder, len(sent), 'phrases,', len(used), 'avec jeu')
+    print(folder, len(sent), 'phrases en', len(lines), 'fichiers,', len(used), 'avec jeu')
 
 
 src = open('02-script/voix-off.md', encoding='utf-8').read()

@@ -7,6 +7,7 @@ if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise Sy
 import re, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from nombres_fr import spoken
+import voix_groupes
 ep = sys.argv[1]
 src = open(f'{ep}/02-script/script.md', encoding='utf-8').read()
 EN = '/en/' in os.path.abspath(ep)   # the EN channel: numbers stay in digits (voix/VOIX.md « Voix maison EN »)
@@ -19,7 +20,7 @@ else:   # the EN channel writes its text in 02-script/voix-off.md ; a line in [b
 jeu = {m[1].rstrip('…. '): m[0] + ' ' for m in re.findall(r'`(\[[^\]]+\])` sur « ([^»]+) »', src)}
 SAY = __import__('runpy').run_path(f'{ep}/03-voix/voix_sujet.py').get('SAY', {}) if os.path.exists(f'{ep}/03-voix/voix_sujet.py') else {}
 SPLIT = r'(?<=[.?!…»])\s+(?=[A-ZÀÂÉÈÊÎÔÙÅ0-9«])'
-sent, theo = [], []
+sent, theo, paras = [], [], []
 for line in body.splitlines()[1:]:
     line = line.strip()
     row = re.match(r'^\| *\d+ *\| *(AMI|THÉO) *\| *(.+?) *\| .*\|$', line)   # the series table: who speaks, then the text
@@ -28,16 +29,20 @@ for line in body.splitlines()[1:]:
         if row[1] == 'THÉO': theo += range(len(sent) + 1, len(sent) + 1 + len(parts))
         sent += parts
     elif line and not line.startswith(('#', '(', '|', '**', '[')):   # '**' : the word count line under the table
-        sent += [x for x in re.split(SPLIT, line) if x]
+        paras.append([x for x in re.split(SPLIT, line) if x]); sent += paras[-1]
 assert sent, f'{ep} : aucune phrase dans « {H} »'
 say = lambda x: re.sub('|'.join(re.escape(k) for k in sorted(SAY, key=len, reverse=True)), lambda m: SAY[m.group(0)], x) if SAY else x
 os.makedirs(f'{ep}/03-voix/phrases', exist_ok=True)
 open(f'{ep}/03-voix/texte-envoye.txt', 'w', encoding='utf-8').write('\n'.join(sent) + '\n')
-used = set()
+used = set(); dits = []
 for i, x in enumerate(sent, 1):
     k = next((k for k in jeu if x.startswith(k)), None)
     if k: used.add(k)
-    open(f'{ep}/03-voix/phrases/{i:03d}.txt', 'w', encoding='utf-8').write((jeu[k] if k else '') + spoken(say(x)) + '\n')
+    dits.append((jeu[k] if k else '') + spoken(say(x)))
+R = None if theo else voix_groupes.reglage(ep)   # two speakers: sentence by sentence, as before
+it = iter(dits); dits, ouvre = voix_groupes.grouper([[next(it) for _ in p] for p in paras], R) if R else (dits, [])
+voix_groupes.ecrire(f'{ep}/03-voix', R, ouvre)
+for i, t in enumerate(dits, 1): open(f'{ep}/03-voix/phrases/{i:03d}.txt', 'w', encoding='utf-8').write(t + '\n')
 assert used == set(jeu), set(jeu) - used
 open(f'{ep}/03-voix/locuteurs.txt', 'w').write(''.join(f'{i:03d} theo\n' for i in theo))
 print(ep, len(sent), 'phrases,', len(used), 'avec jeu,', len(theo), 'de Théo')
