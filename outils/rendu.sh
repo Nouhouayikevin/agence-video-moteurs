@@ -11,6 +11,8 @@ case "$1" in -h|--help) sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "$0"; exit 0;; e
 [ $# -gt 0 ] || { echo "usage: sh outils/rendu.sh <command…>"; exit 2; }
 . "$HOME/MyStudio/outils/machine.sh"
 [ ! -d "$HOME/lemo-opuscar/core/render" ] || grep -q STUDIO-CARTE "$HOME/lemo-opuscar/core/render/video.mjs" || { echo "REFUSÉ : ce rendu encoderait au processeur (correctif 0002 absent)"; exit 3; }
+PRIS=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1)
+[ "${PRIS:-0}" -lt "${CARTE_MAX_MIB:-3000}" ] || { echo "REFUSÉ : la carte graphique est déjà prise (${PRIS} Mio) ; après une voix, relancer VoiceStudio, sinon le rendu va 5 fois moins vite"; exit 3; }   # measured 2026-12-23: 6 frames/s instead of 32
 BAT=${BAT:-/sys/class/power_supply/BAT0}; BAS=${BAS:-25}; HAUT=${HAUT:-40}; PAS=${PAS:-30}
 mkdir -p ~/.cache/rendu-temp; L=${LOG:-~/.cache/rendu-temp/$(date +%Y%m%d-%H%M).log}
 ( while :; do

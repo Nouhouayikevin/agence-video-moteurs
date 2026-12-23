@@ -6,7 +6,7 @@ import numpy as np, soundfile as sf
 if {'-h', '--help'} & set(sys.argv[1:]): print(__doc__); sys.exit(0)
 CODE = os.path.basename(os.getcwd()).split('-')[0]
 norm = lambda s: re.sub(r'[^a-z0-9]', '', ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn'))
-d = json.load(open('05-rendu/film/cues.json')); AVANT = d['mots'][0][0]; S, deb = '', {}
+d = json.load(open('05-rendu/film/cues.json')); AVANT = d.get('avant', d['mots'][0][0]); S, deb = '', {}
 for t, w in d['mots']: deb[len(S)] = t; S += norm(w)
 debuts, textes, p = [], [], 0
 for _, bout in re.findall(r"^plan\((['\"])(.+?)\1, '", open('05-rendu/film/main.js').read(), re.M):
