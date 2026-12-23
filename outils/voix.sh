@@ -24,7 +24,8 @@ if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR 
 else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(-F num_step=20); fi
 if [ -s voix-reglage.json ]; then   # a channel with its own [voix] (voix_groupes.py) : its effect, 24-bit files
   PV=$(python3 -I -c "import json; print(json.load(open('voix-reglage.json')).get('profil', ''))") || exit 1
-  if [ -n "$PV" ]; then PROFIL=${!PV:-}; [ -n "$PROFIL" ] || { echo "ERREUR : $PV absent de machines/$(hostname).env (recréer la voix : voix/VOIX.md)"; exit 1; }; fi
+  if [ -n "$PV" ]; then [[ $PV =~ ^VOIX_PROFIL_[A-Z0-9_]+$ ]] || { echo "ERREUR : profil invalide dans voix-reglage.json"; exit 1; }; PROFIL=${!PV:-};   # name checked before the indirect expansion
+    [ -n "$PROFIL" ] || { echo "ERREUR : $PV absent de machines/$(hostname).env (recréer la voix : voix/VOIX.md)"; exit 1; }; fi
   EFFET=$(python3 -I -c "import json; print(json.load(open('voix-reglage.json'))['effet'])") || exit 1; EXTRA+=(-F effect_preset="$EFFET" -F wav_bits=24); fi
 URL=${VOIX_URL:-http://127.0.0.1:3900}
 NORM=${VOIX_S_PAR_PHRASE:-26}; MAXS=${VOIX_MAX_S:-150}; LENT=$((NORM * 2))   # the normal rate of this PC (machines/<hostname>.env) ; the guard below
@@ -66,12 +67,12 @@ gen() {
     for essai in 1 2; do
       t0=$(date +%s)
       code=$(curl -s -m "$MAXS" -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
-        -F profile_id=$P -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
+        --form-string "profile_id=$P" -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
       dt=$(( $(date +%s) - t0 ))
       local w=0; while [ "$code" = 503 ] && [ "$w" -lt 30 ]; do   # 503 = busy, the model still loading (just after a start): wait, never restart for it (≤ 5 min)
         sleep 10; w=$((w + 1)); t0=$(date +%s)
         code=$(curl -s -m "$MAXS" -X POST "$URL/generate" -F "text=<$f" -F language=$LANG_NOM -F engine=voxcpm2 \
-          -F profile_id=$P -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
+          --form-string "profile_id=$P" -F seed=$seed "${EXTRA[@]}" -o "$out.part" -w "%{http_code}") || code=000
         dt=$(( $(date +%s) - t0 )); done
       if [ "$code" = 200 ] && file "$out.part" | grep -q WAVE; then mv "$out.part" "$out"; fait=$((fait + 1)); break; fi
       rm -f "$out.part"
