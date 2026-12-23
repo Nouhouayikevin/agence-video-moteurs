@@ -23,6 +23,8 @@ cd "$V"
 if [ "$LANGUE" = fr ]; then LANG_NOM=French; PROFIL=${VOIX_PROFIL_FR:?profil FR absent de machines/$(hostname).env}; EXTRA=(-F guidance_scale=2.8 -F num_step=20)
 else LANG_NOM=English; PROFIL=${VOIX_PROFIL_EN:?profil EN absent de machines/$(hostname).env}; EXTRA=(-F num_step=20); fi
 if [ -s voix-reglage.json ]; then   # a channel with its own [voix] (voix_groupes.py) : its effect, 24-bit files
+  PV=$(python3 -I -c "import json; print(json.load(open('voix-reglage.json')).get('profil', ''))") || exit 1
+  if [ -n "$PV" ]; then PROFIL=${!PV:-}; [ -n "$PROFIL" ] || { echo "ERREUR : $PV absent de machines/$(hostname).env (recréer la voix : voix/VOIX.md)"; exit 1; }; fi
   EFFET=$(python3 -I -c "import json; print(json.load(open('voix-reglage.json'))['effet'])") || exit 1; EXTRA+=(-F effect_preset="$EFFET" -F wav_bits=24); fi
 URL=${VOIX_URL:-http://127.0.0.1:3900}
 NORM=${VOIX_S_PAR_PHRASE:-26}; MAXS=${VOIX_MAX_S:-150}; LENT=$((NORM * 2))   # the normal rate of this PC (machines/<hostname>.env) ; the guard below
