@@ -21,7 +21,7 @@ for X in ${*:-E1 E2 E3 E4 E5 E6}; do
   g() { echo "$J" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
   AF="loudnorm=I=-14:TP=-1:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true,aresample=192000,alimiter=limit=0.79:attack=1:release=60:level=false,aresample=48000"
   ffmpeg -v error -y -i 09-export/$X-vrai.mp4 -i "$M" -map 0:v -map 1:a -c:v copy -af "$AF" -c:a aac -b:a 256k -shortest $CODE_LONG-$X.mp4
-  ffmpeg -v error -y -i $CODE_LONG-$X.mp4 -vf scale=720:1280:flags=neighbor -c:v libx264 -preset veryfast -b:v 900k -maxrate 1200k -bufsize 2400k -c:a aac -b:a 96k 09-export/$CODE_LONG-$X-telephone.mp4
+  ffmpeg -v error -y -i $CODE_LONG-$X.mp4 -vf scale=720:1280:flags=neighbor $(python3 -I "$O/encodeur.py" rapide) -b:v 900k -maxrate 1200k -bufsize 2400k -c:a aac -b:a 96k 09-export/$CODE_LONG-$X-telephone.mp4
   ffmpeg -hide_banner -i $CODE_LONG-$X.mp4 -af ebur128=peak=true -f null - 2>&1 | grep -A12 Summary | grep -E "I:|Peak:"
   # its own 9:16 thumbnail (PRODUCTION.md step 9, « Les livrables »): the hook frame once the whole shock line is on screen
   (cd "$HOME/lemo-opuscar" && LEMO_ANGLE=${LEMO_ANGLE:-vulkan} node core/render/still.mjs "$E/05-rendu/film" 2.2 --q "v=1&ext=$X&nosub=1" --size 1080x1920 --prefix mini_ --out "$E/09-export" >/dev/null </dev/null)

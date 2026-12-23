@@ -14,7 +14,7 @@ et les passer tous ici, ou faire le rendu complet. Après un rendu partiel, la p
 """
 if __import__('sys').argv[1:2] in (['-h'], ['--help']): print(__doc__); raise SystemExit   # quick help: the docstring, nothing run
 import glob, json, os, shutil, subprocess, sys, tempfile
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import machine; machine.charge()   # LEMO_ANGLE of this machine
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import encodeur, machine; machine.charge()   # LEMO_ANGLE of this machine
 LIB = os.path.expanduser(os.environ.get('LIB', '~/lemo-opuscar'))
 FPS = 24
 plans = sys.argv[1:]
@@ -44,6 +44,8 @@ R.sort(); M = [R[0]]
 for a, b in R[1:]:
     if a <= M[-1][1]: M[-1][1] = max(M[-1][1], b)
     else: M.append([a, b])
+TAG = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream_tags=encoder', '-of', 'csv=p=0', muet], capture_output=True, text=True).stdout
+ENC = encodeur.h264(14) if 'nvenc' in TAG else ['-c:v', 'libx264', '-preset', 'medium', '-crf', '14']   # the encoder of the film being patched: the pieces are joined without re-encoding
 W = tempfile.mkdtemp(prefix='rendu-partiel-', dir=os.path.dirname(muet))
 try:
     parts, prev = [], 0
@@ -54,8 +56,8 @@ try:
         for j in range(0, len(T), 400):   # still.mjs by chunks: a command line stays short
             run('node', 'core/render/still.mjs', film, *T[j:j + 400], '--size', '1920x1080', '--out', d, cwd=LIB, env=os.environ, stdout=subprocess.DEVNULL)
         for k, t in enumerate(T): os.symlink(f'{d}/t_{t}.jpg', f'{d}/f_{k:05d}.jpg')
-        run('ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{d}/f_%05d.jpg', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14',
-            '-pix_fmt', 'yuv420p', f'{W}/new{i}.mp4')   # same encoder settings as video.mjs, so the pieces join without re-encoding
+        run('ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{d}/f_%05d.jpg', *ENC,
+            '-pix_fmt', 'yuv420p', f'{W}/new{i}.mp4')   # same encoder as the film, so the pieces join without re-encoding
         parts.append(('new', i, None)); prev = b
     if prev < N: parts.append(('old', prev, N))
     L = []
@@ -68,7 +70,7 @@ try:
     n2 = cnt(out); err = subprocess.run(['ffmpeg', '-v', 'error', '-i', out, '-f', 'null', '-'], capture_output=True, text=True).stderr.strip()
     if n2 == N and err and 'monotonically' in err:   # a muted film glued many times: two pieces share a timestamp at a join (L007, 2026-12-06) → one clean re-encode at a constant 24 i/s
         print('jointures aux horodatages qui se chevauchent : réencodage du film entier (quelques minutes)', flush=True)
-        o2 = f'{W}/out2.mp4'; run('ffmpeg', '-y', '-loglevel', 'error', '-fflags', '+genpts', '-i', out, '-fps_mode', 'cfr', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', '-an', o2)
+        o2 = f'{W}/out2.mp4'; run('ffmpeg', '-y', '-loglevel', 'error', '-fflags', '+genpts', '-i', out, '-fps_mode', 'cfr', '-r', str(FPS), *encodeur.h264(14), '-pix_fmt', 'yuv420p', '-an', o2)
         out = o2; n2 = cnt(out); err = subprocess.run(['ffmpeg', '-v', 'error', '-i', out, '-f', 'null', '-'], capture_output=True, text=True).stderr.strip()
     assert n2 == N and not err, f'recollage raté ({n2} images au lieu de {N}) {err[:300]} : ancienne vidéo gardée'
     os.replace(out, muet); print(f'ok : {muet} ({N} images), {sum(b - a for a, b in M)} images refaites')

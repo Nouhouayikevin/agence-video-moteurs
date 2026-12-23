@@ -10,6 +10,7 @@
 case "$1" in -h|--help) sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "$0"; exit 0;; esac   # quick help: the header above, nothing run
 [ $# -gt 0 ] || { echo "usage: sh outils/rendu.sh <command…>"; exit 2; }
 . "$HOME/MyStudio/outils/machine.sh"
+[ ! -d "$HOME/lemo-opuscar/core/render" ] || grep -q STUDIO-CARTE "$HOME/lemo-opuscar/core/render/video.mjs" || { echo "REFUSÉ : ce rendu encoderait au processeur (correctif 0002 absent)"; exit 3; }
 BAT=${BAT:-/sys/class/power_supply/BAT0}; BAS=${BAS:-25}; HAUT=${HAUT:-40}; PAS=${PAS:-30}
 mkdir -p ~/.cache/rendu-temp; L=${LOG:-~/.cache/rendu-temp/$(date +%Y%m%d-%H%M).log}
 ( while :; do

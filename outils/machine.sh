@@ -13,4 +13,8 @@ else
   echo "machine inconnue ($_n) : copier machines/modele.env en machines/$_n.env et le remplir (ENVIRONNEMENTS.md)" >&2
 fi
 export LEMO_ANGLE="${LEMO_ANGLE:-vulkan}" WORKERS="${WORKERS:-1}" GARDE_BATTERIE="${GARDE_BATTERIE:-0}"
-unset _m _n _k _v
+_l="$HOME/lemo-opuscar"   # an update of Lemo wipes the house patch that forces the card: put it back, or say so
+if [ -d "$_l/core/render" ] && ! grep -q STUDIO-CARTE "$_l/core/render/video.mjs"; then
+  git -C "$_l" apply "$HOME/MyStudio/patches/lemo-opuscar/0002-carte-obligatoire.patch" 2>/dev/null || echo "ERREUR : correctif « carte obligatoire » à remettre dans lemo-opuscar (patches/lemo-opuscar/0002)" >&2
+fi
+unset _m _n _k _v _l
