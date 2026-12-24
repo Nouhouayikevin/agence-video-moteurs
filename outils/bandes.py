@@ -15,19 +15,19 @@ mp4, dec, out = sys.argv[1:4]
 os.makedirs(out, exist_ok=True)
 w, h = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', mp4],
                                capture_output=True, text=True, check=True).stdout.split(',')[:2])
-ff = lambda a, b, vf, name: subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{a:.2f}', '-t', f'{b - a:.2f}', '-i', mp4, '-vf', vf,
+ff = lambda a, b, vf, name: subprocess.run(['ffmpeg', '-hwaccel', 'auto', '-threads', '2', '-nostdin', '-v', 'error', '-y', '-ss', f'{a:.2f}', '-t', f'{b - a:.2f}', '-i', mp4, '-vf', vf,
                                              '-frames:v', '1', name], check=True)
 
 
 def changes(seuil=.3):
     """Times of the abrupt picture changes (ffmpeg scene score)."""
-    r = subprocess.run(['ffmpeg', '-nostdin', '-i', mp4, '-vf', f"scale=320:-2,select='gt(scene,{seuil})',showinfo", '-an', '-f', 'null', '-'], capture_output=True, text=True)
+    r = subprocess.run(['ffmpeg', '-hwaccel', 'auto', '-threads', '2', '-nostdin', '-i', mp4, '-vf', f"scale=320:-2,select='gt(scene,{seuil})',showinfo", '-an', '-f', 'null', '-'], capture_output=True, text=True)
     return [float(t) for t in re.findall(r'pts_time:([0-9.]+)', r.stderr)]
 
 
 P = []
 if dec == '-':
-    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', mp4, '-vf', 'fps=5,scale=160:-1,tile=10x5', f'{out}/%02d.jpg'], check=True)
+    subprocess.run(['ffmpeg', '-hwaccel', 'auto', '-threads', '2', '-nostdin', '-v', 'error', '-y', '-i', mp4, '-vf', 'fps=5,scale=160:-1,tile=10x5', f'{out}/%02d.jpg'], check=True)
     print(len(os.listdir(out)), 'bandes')
 else:
     D = json.load(open(dec)); P = D['plans'] if isinstance(D, dict) else D

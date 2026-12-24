@@ -43,10 +43,10 @@ def video_ok(name, fmt, m, srt, mini):
     s = o[o.rfind('Summary'):]; i = re.search(r'I:\s+(-?[\d.]+) LUFS', s); p = re.search(r'Peak:\s+(-?[\d.]+|-inf) dBFS', s)
     I = float(i.group(1)) if i else 99; P = float(p.group(1)) if p and p.group(1) != '-inf' else 99
     add(abs(I + 14) <= 1, 'volume −14 LUFS', f'{I} LUFS'); add(P <= -1, 'crête vraie ≤ −1 dBTP', f'{P} dBTP')
-    o = run(['ffmpeg', '-nostdin', '-hide_banner', '-i', str(m), '-an', '-vf', 'freezedetect=n=0.001:d=2.5,blackdetect=d=0.5', '-f', 'null', '-'])[1]
+    o = run(['ffmpeg', '-hwaccel', 'auto', '-threads', '2', '-nostdin', '-hide_banner', '-i', str(m), '-an', '-vf', 'freezedetect=n=0.001:d=2.5,blackdetect=d=0.5', '-f', 'null', '-'])[1]
     fz = re.findall(r'freeze_start: ([\d.]+)', o); bk = re.findall(r'black_start:([\d.]+)', o)
     add(not fz, 'aucune image figée > 2,5 s', ' '.join(fz)); add(not bk, 'aucun écran noir', ' '.join(bk))
-    o = run(['ffmpeg', '-nostdin', '-hide_banner', '-i', str(m), '-an', '-vf', 'negate,blackdetect=d=0.2:pic_th=0.9', '-f', 'null', '-'])[1]
+    o = run(['ffmpeg', '-hwaccel', 'auto', '-threads', '2', '-nostdin', '-hide_banner', '-i', str(m), '-an', '-vf', 'negate,blackdetect=d=0.2:pic_th=0.9', '-f', 'null', '-'])[1]
     wh = re.findall(r'black_start:([\d.]+)', o); add(not wh, 'aucun écran blanc', ' '.join(wh))
     add(mini is not None, 'miniature à côté', str(mini or ''))
     if srt is None: add(False, '.srt à côté')
