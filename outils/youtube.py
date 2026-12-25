@@ -237,9 +237,8 @@ def envoyer(eps):
         fr = Path(str(e.resolve()).replace('/en/episodes/', '/fr/episodes/'))
         if not ((e / '08-revue-kev' / 'OK-KEV').exists() or (fr / '08-revue-kev' / 'OK-KEV').exists()):
             die(f'{e.name} : pas d\'OK final de Kev (08-revue-kev/OK-KEV absent, comme pour livrer.py) : rien n\'est envoyé')
-        h, m = map(int, p['heure'].split(':'))
         todo = [v for v in sorted(p['videos'], key=lambda v: v['date']) if not {'video', 'miniature', 'srt'} <= set(v.get('faits', []))]
-        quand = {v['nom']: dt.datetime.combine(dt.date.fromisoformat(v['date']), dt.time(h, m), PARIS).astimezone(dt.timezone.utc) for v in todo}
+        quand = {v['nom']: dt.datetime.combine(dt.date.fromisoformat(v['date']), dt.time.fromisoformat(v.get('heure', p['heure'])), PARIS).astimezone(dt.timezone.utc) for v in todo}   # a video may have its own time (extracts at 12:00, the long at 17:00)
         pb = {v['nom']: controles(e, v, p, quand[v['nom']]) for v in todo if 'video' not in v.get('faits', [])}
         if any(pb.values()):
             for n, P in pb.items():
@@ -262,7 +261,7 @@ def envoyer(eps):
                         st, r = req.next_chunk()
                         if st: print(f'  {n} : envoi {st.progress():.0%}', flush=True)
                     v.update(id=r['id'], fichier=str(mp4), envoye=dt.datetime.now(PARIS).isoformat(timespec='minutes')); faits.append('video'); sauve_plan(e, p)
-                    print(f'  {n} : envoyée, privée, sortie {v["date"]} {p["heure"]} → https://youtu.be/{r["id"]}')
+                    print(f'  {n} : envoyée, privée, sortie {v["date"]} {v.get("heure", p["heure"])} → https://youtu.be/{r["id"]}')
                 if 'miniature' not in faits:
                     import time   # YouTube refuses a thumbnail before the video is processed (tested 2026-12-14): wait up to 10 min, else the next `envoyer` retries
                     for _ in range(60):

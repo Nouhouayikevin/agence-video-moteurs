@@ -98,7 +98,8 @@ def main():
         c, o = run([sys.executable, '-I', f'{STUDIO}/nan_serieux/style-pixel/code/commentaires.py', *js]) if js else (1, 'aucun film')
         res.append(('code', [('OK' if c == 0 else 'KO', 'aucun code avalé par un « // »', o.strip()[-300:])]))
         for arg in ([], ['--extraits']):
-            if arg and not (ep / '05-rendu/film/ext.json').exists(): continue   # a short with no extracts (S, 3D au trait) has no ext.json
+            x = ep / '05-rendu/film/ext.json'
+            if arg and (not x.exists() or 'segs' not in next(iter(json.load(open(x)).values()))): continue   # no extracts (short), or paper extracts (extraits_papier.py): one style, nothing to measure
             c, o = run([sys.executable, f'{HERE}/part_style.py', str(ep), *arg])
             res.append(('style' + (' extraits' if arg else ''), [('OK' if c == 0 else 'KO', 'part de notre style ≥ minimum', o.strip().splitlines()[-1] if o.strip() else '')]))
         if complet:

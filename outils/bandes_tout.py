@@ -25,6 +25,13 @@ def video(ep, rel):
 def decoupage_extrait(ep, x, out):
     """The extract's own shot list (extract time) : the hook, then each shot of the film cut to the segments and shifted."""
     X = json.load(open(ep / '05-rendu' / 'film' / 'ext.json'))[x]; P = json.load(open(ep / '04-decoupage' / 'decoupage.json'))['plans']
+    if 'seg' in X:   # paper extracts (extraits_papier.py): each segment says where it starts in the extract (o) and in the film (a)
+        S = X['seg']; plans = []
+        for q, fin in zip(S, [r['o'] for r in S[1:]] + [X['dur']]):
+            for p in P:
+                s, e = max(q['a'], p['debut']), min(q['a'] + fin - q['o'], p['fin'])
+                if e - s > .2: plans.append(dict(plan=str(p['plan']), debut=round(q['o'] + s - q['a'], 3), fin=round(q['o'] + e - q['a'], 3)))
+        f = out / f'decoupage-{x}.json'; f.write_text(json.dumps(dict(plans=plans, coupes=[q['debut'] for q in plans]))); return f
     plans = [dict(plan='accroche', debut=0.0, fin=X['hook']['d'])]; off = X['hook']['d']
     for a, b in X['segs']:
         for p in P:
