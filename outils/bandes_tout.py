@@ -15,11 +15,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def video(ep, rel):
-    p = ep / rel
-    if p.exists(): return p
-    if (ep / p.name).exists(): return ep / p.name   # before outils/livrer.py: the video still at the episode root
-    w = livrer.away(ep)
-    return (w / rel) if w and (w / rel).exists() else None
+    """The newest copy wins: an old delivered video left in its folder was checked instead of the new render (S008-S012, 2026-12-25)."""
+    p = Path(rel); w = livrer.away(ep); c = [ep / rel, ep / p.name, ep / '09-export' / p.name] + ([w / rel] if w else [])
+    if p.suffix == '.mp4' and p.parent.name == ep.name.split('-')[0]: c.append(ep / '06-son' / f'{p.parent.name}-v1.mp4')
+    c = [f for f in c if f.exists()]
+    return max(c, key=lambda f: f.stat().st_mtime) if c else None
 
 
 def decoupage_extrait(ep, x, out):
