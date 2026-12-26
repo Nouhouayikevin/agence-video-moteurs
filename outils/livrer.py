@@ -47,6 +47,9 @@ def arrange(ep, code):
             continue
         m = re.match(rf'{code}-(E\d+|LSO\d+)-textes\.md$', name)
         place(find(ep, name), (((lso_dir if m.group(1).startswith('LSO') else ext_dir) / m.group(1)) if m else long_dir) / name)
+    for f in [*(ep / '09-export').glob(f'{code}*.srt'), *(ep / '09-export').glob(f'{code}*-miniature*.jpg')]:   # redone in 09-export after a first delivery: the newer one wins (2026-12-26: old subtitles and thumbnails had stayed in five deliverable folders)
+        for g in [g for d in (long_dir, ext_dir, lso_dir) if d.is_dir() for g in d.rglob(f.name)]:
+            if g.read_bytes() != f.read_bytes() and f.stat().st_mtime > g.stat().st_mtime: place(f, g)
     old = ep / f'{code}-carrousel'   # carrousel.sh output: <code>-C1-tiktok-01.jpg, <code>-C1-instagram-01.jpg
     if old.is_dir():
         for f in sorted(old.glob('*.jpg')):
